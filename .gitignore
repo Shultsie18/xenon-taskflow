@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.ultra-optimized-install.json
+.ultra-optimized-install.json.lock
+bench/result.json
