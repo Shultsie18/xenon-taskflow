@@ -42,6 +42,12 @@ TRIALS = (
     Trial("astra-ultra", "gpt-6.2-astra", True),
     Trial("sol-direct", "gpt-6.2-sol", False),
 )
+CHILD_LAUNCH_ITEM_TYPES = {
+    "agent_spawn",
+    "collab_tool_call",
+    "spawn_agent",
+    "subagent_tool_call",
+}
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -461,7 +467,7 @@ def run_trial(
         child_count = sum(
             count
             for item_type, count in events["observed_item_counts"].items()
-            if "agent" in item_type.lower() or "collab" in item_type.lower()
+            if item_type in CHILD_LAUNCH_ITEM_TYPES
         )
         return {
             "name": trial.name,
@@ -474,7 +480,7 @@ def run_trial(
             "quality_gate": grade,
             "unit_tests": unit_test,
             **events,
-            "observed_child_items": child_count,
+            "observed_child_launch_items": child_count,
             "usage_scope": "CLI root turn events only; descendant usage is unavailable",
             "artifacts": str(workspace) if keep_artifacts else None,
             "status": "passed" if completed.returncode == 0 and grade["passed"] and unit_test["passed"] else "failed",

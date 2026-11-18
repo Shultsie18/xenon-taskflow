@@ -9,6 +9,9 @@ OS sandbox and fails closed when no supported sandbox is available. Live
 grading currently requires macOS `sandbox-exec`. The fixture and results contain
 no project source code.
 
+See [RESULTS.md](RESULTS.md) for a bounded three-trial run and its verification
+limits.
+
 Check the plan and offline checks first:
 
 ```sh
