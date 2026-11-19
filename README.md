@@ -31,6 +31,28 @@ VietTran EdgeAI's workflow. [Upstream project](https://github.com/viettran-edgeA
 
 Requires macOS or Linux, Python 3.11+, and a Codex client that exposes the configured models.
 
+### Install from a Codex chat
+
+Open a Codex chat in the project where you want the workflow and paste this prompt.
+
+```text
+Install Codex Workflow Optimized v1.2.1 in this workspace. Save this
+workspace's absolute path before cloning. Clone the v1.2.1 tag from
+https://github.com/Shultsie18/codex-workflow-optimized.git into a temporary
+directory and verify HEAD is 4d92a2a76fb784f18a439a5f51dbe803520bbf6f.
+From that clone, run python3 install.py install --scope workspace --workspace
+with the original workspace's absolute path. Verify using python3 install.py
+status with the same scope and path. If the installer reports a conflict or
+access is blocked, tell me what happened. After success, tell me to start a
+new Codex chat in the trusted workspace.
+```
+
+For every workspace, change the prompt to request `--scope global` for install
+and status and omit `--workspace`. While the repo is private, Codex needs Git
+access through an account that can read it.
+
+### Install from a terminal
+
 ```sh
 git clone --branch v1.2.1 https://github.com/Shultsie18/codex-workflow-optimized.git
 cd codex-workflow-optimized
