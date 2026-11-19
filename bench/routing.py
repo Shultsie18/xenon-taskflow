@@ -214,6 +214,32 @@ def replay(path: Path) -> dict:
     }
 
 
+def usage_cell(usage: dict | None) -> str:
+    counts = run.numeric_usage(usage) or {}
+    if not {"input_tokens", "output_tokens"} <= counts.keys():
+        return "—"
+    return f'{counts["input_tokens"]:,} / {counts["output_tokens"]:,}'
+
+
+def render_markdown(report: dict) -> str:
+    heading = "Recorded routing demo (replay)" if report["mode"] == "replay" else "Live routing demo"
+    lines = [
+        f"**{heading}**", "",
+        "| Case | Result | Observed workers | Root input / output | Worker input / output |",
+        "| --- | --- | --- | ---: | ---: |",
+    ]
+    for trial in report["trials"]:
+        usage = trial["usage"]
+        workers = usage["workers"]
+        case = trial["case"] if trial["case"] in CASES else "unknown"
+        status = "Pass" if trial["passed"] else "Fail"
+        names = [f'`{row["role"]}`' if row["role"] in ROLE_NAMES else "unknown role" for row in workers]
+        count = ", ".join(names) if names else ("None" if usage.get("worker_observation") else "Unverified")
+        totals = ", ".join(usage_cell(worker.get("usage")) for worker in workers) or "—"
+        lines.append(f'| {case} | {status} | {count} | {usage_cell(trial["root_cli_usage"])} | {totals} |')
+    return "\n".join(lines) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -224,7 +250,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--codex", default="codex")
     parser.add_argument("--timeout", type=int, default=90, help="per-case timeout, 5–180s")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--format", choices=("json", "markdown"), default="json",
+                        help="display live or replay results as JSON or a Markdown table")
     args = parser.parse_args(argv)
+    if args.dry_run and args.format == "markdown":
+        parser.error("--format markdown requires --replay or --live")
     if not 5 <= args.timeout <= 180:
         parser.error("--timeout must be between 5 and 180 seconds")
     selected = list(dict.fromkeys(args.case or CASES))
@@ -254,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
     rendered = json.dumps(result, indent=2) + "\n"
     if args.report:
         args.report.write_text(rendered, encoding="utf-8")
-    print(rendered, end="")
+    print(render_markdown(result) if args.format == "markdown" else rendered, end="")
     return status
 
 

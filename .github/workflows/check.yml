@@ -38,4 +38,4 @@ jobs:
         run: python bench/routing.py --dry-run
 
       - name: Replay the recorded routing demo
-        run: python bench/routing.py --replay demos/results.json
+        run: python bench/routing.py --replay demos/results.json --format markdown

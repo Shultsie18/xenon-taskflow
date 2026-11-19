@@ -52,6 +52,17 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(report["mode"], "replay")
         self.assertEqual(sum(trial["passed"] for trial in report["trials"]), 3)
 
+    def test_markdown_preserves_observed_roles_and_failure(self):
+        evidence = Path(__file__).resolve().parents[1] / "demos" / "results.json"
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(routing.main(["--replay", str(evidence), "--format", "markdown"]), 0)
+        table = output.getvalue()
+        self.assertIn("Recorded routing demo (replay)", table)
+        self.assertIn("| routine | Pass | None |", table)
+        self.assertIn("| delegation | Pass | `ultra-scout` |", table)
+        self.assertIn("| fallback | Fail | `ultra-qa` |", table)
+        self.assertIn("78,997 / 458", table)
+
 
 if __name__ == "__main__":
     unittest.main()

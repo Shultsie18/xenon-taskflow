@@ -5,7 +5,7 @@ without contacting a model.
 
 ```sh
 python3 bench/routing.py --dry-run
-python3 bench/routing.py --replay demos/results.json
+python3 bench/routing.py --replay demos/results.json --format markdown
 ```
 
 ## Recorded live results
