@@ -19,6 +19,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from . import rollup
+else:
+    import rollup
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CODEX = shutil.which("codex")
@@ -57,6 +62,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     mode.add_argument("--live", action="store_true", help="run up to three isolated Codex CLI trials")
     parser.add_argument("--codex", default=DEFAULT_CODEX, help="Codex CLI executable to use")
     parser.add_argument("--policy", type=Path, help="Ultra route instructions copied into its fixture as AGENTS.md")
+    parser.add_argument("--baseline-policy", type=Path, help="compare this existing route against --policy on paired Astra runs")
+    parser.add_argument("--fixture", choices=("tags", "rollup"), default="tags")
+    parser.add_argument("--root-only", action="store_true", help="disable delegation for measurement of root usage")
     parser.add_argument("--limit", type=int, default=MAX_TRIALS, help="run at most 1 to 3 trials")
     parser.add_argument(
         "--start-at",
@@ -73,6 +81,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error(f"--limit must be between 1 and {MAX_TRIALS}")
     if args.timeout < 1 or args.timeout > 300:
         parser.error("--timeout must be between 1 and 300 seconds")
+    if args.baseline_policy and args.start_at == "sol-direct":
+        parser.error("--baseline-policy compares Astra routes only")
     return args
 
 
@@ -88,8 +98,20 @@ def policy_path(explicit: Path | None) -> Path | None:
     return None
 
 
-def make_fixture(workspace: Path, use_ultra_policy: bool, policy_text: str | None) -> None:
+def make_fixture(workspace: Path, use_ultra_policy: bool, policy_text: str | None, fixture: str = "tags") -> None:
     (workspace / "__init__.py").write_text("", encoding="utf-8")
+    if fixture == "rollup":
+        for name, source in rollup.FILES.items():
+            (workspace / name).write_text(source, encoding="utf-8")
+    else:
+        make_tags_fixture(workspace)
+    if use_ultra_policy:
+        if policy_text is None:
+            raise FileNotFoundError("Route trial needs a policy file")
+        (workspace / "AGENTS.md").write_text(policy_text, encoding="utf-8")
+
+
+def make_tags_fixture(workspace: Path) -> None:
     (workspace / "README.md").write_text(
         """# Tag formatter task
 
@@ -128,14 +150,6 @@ if __name__ == "__main__":
 """,
         encoding="utf-8",
     )
-    if use_ultra_policy:
-        if policy_text is None:
-            raise FileNotFoundError(
-                "Ultra route trial needs payload/AGENTS.md or --policy PATH"
-            )
-        (workspace / "AGENTS.md").write_text(policy_text, encoding="utf-8")
-
-
 def numeric_usage(value: Any) -> dict[str, int] | None:
     if not isinstance(value, dict):
         return None
@@ -146,7 +160,7 @@ def numeric_usage(value: Any) -> dict[str, int] | None:
         "reasoning_output_tokens",
         "total_tokens",
     )
-    result = {key: value[key] for key in keys if isinstance(value.get(key), int)}
+    result = {key: value[key] for key in keys if type(value.get(key)) is int and value[key] >= 0}
     return result or None
 
 
@@ -227,7 +241,8 @@ def run_sandboxed(
     if sys.platform != "darwin" or sandbox is None:
         raise RuntimeError("safe fixture grading requires macOS sandbox-exec")
     workspace = workspace.resolve()
-    full_command = [sandbox, "-p", macos_sandbox_profile(workspace), *command]
+    executable, *arguments = command
+    full_command = [sandbox, "-p", macos_sandbox_profile(workspace), str(Path(executable).resolve()), *arguments]
     env = {
         "HOME": str(workspace),
         "TMPDIR": str(workspace),
@@ -275,7 +290,9 @@ print(json.dumps(result))
 """
 
 
-def grade_fixture(workspace: Path, timeout: int = 10) -> dict[str, Any]:
+def grade_fixture(workspace: Path, timeout: int = 10, fixture: str = "tags") -> dict[str, Any]:
+    if fixture == "rollup":
+        return grade_rollup(workspace, timeout)
     if not (workspace / "tags.py").is_file():
         return {"passed": False, "checks": [], "error": "tags.py is missing"}
     try:
@@ -299,7 +316,27 @@ def grade_fixture(workspace: Path, timeout: int = 10) -> dict[str, Any]:
     return result
 
 
-def run_unit_tests(workspace: Path, timeout: int = 15) -> dict[str, Any]:
+def grade_rollup(workspace: Path, timeout: int) -> dict[str, Any]:
+    vectors = json.dumps([(name, inputs) for name, inputs, _ in rollup.VECTORS])
+    try:
+        result = run_sandboxed(
+            workspace, [sys.executable, "-I", "-S", "-c", rollup.RUNNER, vectors], timeout
+        )
+        if result.returncode:
+            raise ValueError(f"sandbox grader exited {result.returncode}")
+        outputs = json.loads(result.stdout)
+        if not isinstance(outputs, list) or len(outputs) != len(rollup.VECTORS):
+            raise ValueError("incorrect number of grader results")
+        checks = [
+            json.dumps(output, sort_keys=True) == json.dumps([expected, True], sort_keys=True)
+            for output, (_, _, expected) in zip(outputs, rollup.VECTORS, strict=True)
+        ]
+        return {"passed": all(checks), "checks": checks, "error": None}
+    except (OSError, RuntimeError, subprocess.TimeoutExpired, ValueError) as error:
+        return {"passed": False, "checks": [], "error": str(error)}
+
+
+def run_unit_tests(workspace: Path, timeout: int = 15, minimum: int = 3) -> dict[str, Any]:
     try:
         completed = run_sandboxed(
             workspace,
@@ -323,11 +360,12 @@ def run_unit_tests(workspace: Path, timeout: int = 15) -> dict[str, Any]:
     output = completed.stdout + completed.stderr
     match = re.search(r"Ran (\d+) tests?", output)
     test_count = int(match.group(1)) if match else 0
+    passed = completed.returncode == 0 and test_count >= minimum and bool(re.search(r"^OK$", output, re.MULTILINE))
     return {
         "exitcode": completed.returncode,
         "test_count": test_count,
-        "passed": completed.returncode == 0 and test_count >= 3,
-        "error": None if completed.returncode == 0 and test_count >= 3 else "expected at least three passing unit tests",
+        "passed": passed,
+        "error": None if passed else f"expected at least {minimum} executed, passing unit tests",
     }
 
 
@@ -364,7 +402,7 @@ def classify_cli_error(stderr: str, returncode: int) -> str:
     lowered = stderr.lower()
     if any(marker in lowered for marker in ("unauthorized", "authentication", "not logged in", "invalid token")):
         return "authentication error"
-    if any(marker in lowered for marker in ("rate limit", "quota", "too many requests", "http 429", "status 429")):
+    if any(marker in lowered for marker in ("rate limit", "quota", "usage limit", "too many requests", "http 429", "status 429")):
         return "rate or quota error"
     if any(marker in lowered for marker in ("model not found", "unknown model", "unsupported model")):
         return "requested model unavailable"
@@ -414,6 +452,8 @@ def run_trial(
     timeout: int,
     effort: str,
     keep_artifacts: bool,
+    fixture: str = "tags",
+    root_only: bool = False,
 ) -> dict[str, Any]:
     workspace = Path(tempfile.mkdtemp(prefix="codex-bench-"))
     workspace.chmod(0o700)
@@ -424,9 +464,21 @@ def run_trial(
     model_started: float | None = None
     try:
         prepare_isolated_codex_home(codex_home)
-        make_fixture(workspace, trial.use_ultra_policy, policy_text)
+        make_fixture(workspace, trial.use_ultra_policy, policy_text, fixture)
+        if trial.use_ultra_policy and not root_only:
+            roles = codex_home / "agents"
+            roles.mkdir()
+            for profile in (ROOT / ".codex" / "agents").glob("ultra-*.toml"):
+                shutil.copyfile(profile, roles / profile.name)
+        prompt = (
+            "Implement the behavior in README.md. Add at least one regression test, run "
+            "python3 -m unittest -v, and leave the workspace in a passing state. Keep the change focused."
+            if fixture == "rollup" else BASELINE_PROMPT
+        )
         command = [
             codex,
+            "-c", f'model_reasoning_effort="{effort}"',
+            "-c", "shell_environment_policy.inherit=none",
             "--ask-for-approval",
             "never",
             "--cd",
@@ -445,25 +497,24 @@ def run_trial(
             str(last_message),
             "-",
         ]
-        command.insert(1, "-c")
-        command.insert(2, f'model_reasoning_effort="{effort}"')
-        command.insert(3, "-c")
-        command.insert(4, "shell_environment_policy.inherit=none")
+        if root_only:
+            command[1:1] = ["--disable", "multi_agent", "--disable", "multi_agent_v2"]
         model_started = time.monotonic()
         completed = subprocess.run(
             command,
-            input=BASELINE_PROMPT,
+            input=prompt,
             capture_output=True,
             text=True,
             env=codex_environment(workspace, codex_home),
+            cwd=workspace,
             timeout=timeout,
             check=False,
         )
         model_elapsed = time.monotonic() - model_started
         grading_started = time.monotonic()
         events = parse_json_events(completed.stdout)
-        grade = grade_fixture(workspace)
-        unit_test = run_unit_tests(workspace)
+        grade = grade_fixture(workspace, fixture=fixture)
+        unit_test = run_unit_tests(workspace, minimum=4 if fixture == "rollup" else 3)
         child_count = sum(
             count
             for item_type, count in events["observed_item_counts"].items()
@@ -484,9 +535,13 @@ def run_trial(
             "usage_scope": "CLI root turn events only; descendant usage is unavailable",
             "artifacts": str(workspace) if keep_artifacts else None,
             "status": "passed" if completed.returncode == 0 and grade["passed"] and unit_test["passed"] else "failed",
-            "error": None if completed.returncode == 0 else classify_cli_error(completed.stderr, completed.returncode),
+            "error": None if completed.returncode == 0 else classify_cli_error(completed.stderr + completed.stdout, completed.returncode),
         }
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as error:
+        partial_output = error.stdout or ""
+        if isinstance(partial_output, bytes):
+            partial_output = partial_output.decode("utf-8", errors="replace")
+        partial_events = parse_json_events(partial_output)
         return {
             "name": trial.name,
             "model": trial.model,
@@ -495,6 +550,8 @@ def run_trial(
             "total_wall_seconds": round(time.monotonic() - trial_started, 3),
             "status": "timeout",
             "error": f"trial exceeded {timeout}s",
+            **partial_events,
+            "usage_scope": "incomplete CLI root turn events; not comparable",
             "artifacts": str(workspace) if keep_artifacts else None,
         }
     except (OSError, FileNotFoundError, ValueError) as error:
@@ -519,12 +576,19 @@ def main(argv: list[str] | None = None) -> int:
     codex = args.codex
     start_index = next(index for index, trial in enumerate(TRIALS) if trial.name == args.start_at)
     selected = list(TRIALS[start_index : start_index + args.limit])
+    if args.baseline_policy:
+        selected = [
+            Trial("astra-baseline", trial.model, True) if trial.name == "astra-direct" else trial
+            for trial in selected if trial.model == "gpt-6.2-astra"
+        ]
     policy = policy_path(args.policy)
     plan = {
         "codex": Path(codex).name if codex else "not resolved in this environment",
         "start_at": args.start_at,
         "trials": [asdict(trial) for trial in selected],
         "effort": args.effort,
+        "fixture": args.fixture,
+        "root_only": args.root_only,
         "timeout_seconds_per_trial": args.timeout,
         "policy_path": str(policy.relative_to(ROOT)) if policy and policy.is_relative_to(ROOT) else policy.name if policy else None,
         "caps": {"maximum_codex_exec_trials": MAX_TRIALS},
@@ -535,6 +599,9 @@ def main(argv: list[str] | None = None) -> int:
     if not codex:
         print("Codex CLI was not found. Pass --codex PATH.", file=sys.stderr)
         return 2
+    if sys.platform != "darwin" or not shutil.which("sandbox-exec"):
+        print("Live grading requires macOS sandbox-exec.", file=sys.stderr)
+        return 2
     codex_path = shutil.which(codex) if not Path(codex).is_absolute() else codex
     if not codex_path or not Path(codex_path).is_file():
         print("Codex CLI executable was not found. Pass --codex PATH.", file=sys.stderr)
@@ -544,10 +611,24 @@ def main(argv: list[str] | None = None) -> int:
         print("Ultra route instructions were not found. Pass --policy PATH.", file=sys.stderr)
         return 2
 
+    try:
+        with tempfile.TemporaryDirectory(prefix="codex-bench-preflight-") as preflight:
+            check = run_sandboxed(Path(preflight), [sys.executable, "-I", "-S", "-c", "print('ready')"], 10)
+            if check.returncode or check.stdout.strip() != "ready":
+                raise RuntimeError(f"grader process exited {check.returncode}")
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+        print(f"Live grader preflight failed: {error}", file=sys.stderr)
+        return 2
+
     available, catalog_error = catalog_models(codex, args.timeout)
-    policy_text = policy.read_text(encoding="utf-8") if policy else None
+    try:
+        policy_text = policy.read_text(encoding="utf-8") if policy else None
+        baseline_text = args.baseline_policy.read_text(encoding="utf-8") if args.baseline_policy else None
+    except (OSError, UnicodeError) as error:
+        print(f"Cannot read trial policy: {error}", file=sys.stderr)
+        return 2
     report: dict[str, Any] = {
-        "benchmark": "codex-route-smoke-v1",
+        "benchmark": "codex-route-v2",
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "plan": plan,
         "catalog_error": catalog_error,
@@ -556,16 +637,19 @@ def main(argv: list[str] | None = None) -> int:
         },
         "descendant_usage": "not aggregated; root JSONL does not prove a complete child-agent total",
         "ultra_policy_sha256": hashlib.sha256(policy_text.encode("utf-8")).hexdigest() if policy_text else None,
+        "baseline_policy_sha256": hashlib.sha256(baseline_text.encode("utf-8")).hexdigest() if baseline_text else None,
         "trials": [],
     }
     for trial in selected:
         result = run_trial(
             trial,
             codex,
-            policy_text,
+            baseline_text if trial.name == "astra-baseline" else policy_text,
             args.timeout,
             args.effort,
             args.keep_artifacts,
+            args.fixture,
+            args.root_only,
         )
         report["trials"].append(result)
         if result["status"] != "passed":

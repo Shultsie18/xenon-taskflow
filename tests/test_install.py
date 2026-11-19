@@ -9,6 +9,21 @@ import install
 
 
 class InstallerTests(unittest.TestCase):
+    def test_explicit_model_reset_preserves_later_settings_on_uninstall(self):
+        config = self.home / 'config.toml'
+        original = 'model = "original"\nmodel_reasoning_effort = "medium"\n'
+        config.write_text(original)
+        self.assertEqual(self.run_cli('install'), 0)
+        edited = 'model_reasoning_effort = "high"\n[agents]\nmax_threads = 7\n'
+        config.write_text(edited)
+        self.assertEqual(self.run_cli('install'), 1)
+        self.assertEqual(config.read_text(), edited)
+        self.assertEqual(self.run_cli('install', 'global', '--reset-model'), 0)
+        self.assertIn('model = "gpt-6.2-astra"', config.read_text())
+        self.assertIn('model_reasoning_effort = "low"', config.read_text())
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertEqual(config.read_text(), edited)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

@@ -9,7 +9,7 @@ The installer requires macOS or Linux, Python 3.11 or later, and a working Codex
 ```sh
 gh repo clone Shultsie18/codex-workflow-optimized
 cd codex-workflow-optimized
-git switch --detach v1.0.0
+git switch --detach v1.1.0
 
 # Install defaults for all Codex work on this machine
 python3 install.py install --scope global
@@ -39,9 +39,11 @@ Uninstall removes only unchanged files and settings managed by this installer. I
 
 To upgrade, switch to a newer published tag and rerun `install` with the same scope and target. Installation state and its lock file are kept in the selected Codex home or workspace `.codex/` folder. Keep them so a later upgrade or uninstall can identify and restore the original content. This repository's `.gitignore` excludes both. Before installing into another workspace, ensure its `.gitignore` also excludes `.ultra-optimized-install.json` and `.ultra-optimized-install.json.lock` so local state does not enter project history.
 
+If an upgrade stops because Codex or a user changed the managed model settings, rerun with `install --reset-model` and the same scope to restore the Astra/low defaults. This records the edited settings so uninstall can restore them. The normal upgrade continues to refuse drift.
+
 ## Measure before changing the route
 
-Use the opt-in benchmark to compare direct Astra work with the proposed routing on the same tasks. It records outcome checks, attempts, latency, and any token or agent-usage data the CLI exposes. Missing telemetry stays marked unknown. Review [benchmark guidance](bench/README.md) for scope and limitations.
+The opt-in benchmark compares policies on a fixed task with the same model, effort, and acceptance checks. The compact candidate stays in the benchmark suite until it demonstrates consistent savings through acceptance. See [benchmark guidance](bench/README.md) and [measured results](bench/RESULTS.md).
 
 ## How routing works
 

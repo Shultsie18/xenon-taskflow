@@ -1,6 +1,30 @@
 # Codex route benchmark
 
-This opt-in smoke benchmark compares the same tiny coding task under direct
+## Compare two policy versions
+
+Run a matched Astra comparison on the multi-file rollup task:
+
+```sh
+baseline=$(mktemp)
+git show v1.0.0:payload/AGENTS.md > "$baseline"
+python3 bench/run.py --live --fixture rollup --root-only \
+  --baseline-policy "$baseline" --policy bench/compact-policy.md \
+  --limit 2 --timeout 90 \
+  --codex /path/to/current/codex --report bench/result.json
+```
+
+The two trials use the same GPT-6.2 Astra effort and synthetic inputs.
+`--root-only` disables delegation to isolate root usage. The rollup gate
+checks six independent vectors and requires an additional executed test.
+Without `--root-only`, policy trials load the bundled roles, and reporting
+still shows only root usage. A startup check runs the OS grader before any
+model trial. A timeout fails the trial, and any partial usage remains marked
+incomplete. For comparisons, repeat in both orders to account for cache and
+run-to-run variation. See the [observed results](RESULTS.md).
+
+## Run the original smoke task
+
+The default tags fixture compares the same tiny coding task under direct
 GPT-6.2 Astra, the installed Ultra route on GPT-6.2 Astra, and direct GPT-6.2
 Sol. It grades behavior with independent expected vectors and runs the fixture's
 unit tests. Each trial gets a fresh temporary directory and a workspace-write

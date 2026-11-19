@@ -116,7 +116,7 @@ def config_edit(old: bytes | None, keep_model: bool) -> tuple[bytes | None, dict
     return result.encode(), entries
 
 
-def config_remove(current: bytes | None, entries: dict) -> bytes | None:
+def config_remove(current: bytes | None, entries: dict, retain_edited_keys: bool = False) -> bytes | None:
     if not entries:
         return current
     lines = (current or b'').decode('utf-8').splitlines(keepends=True)
@@ -124,6 +124,8 @@ def config_remove(current: bytes | None, entries: dict) -> bytes | None:
     for key, item in entries.items():
         matches = [i for i, line in enumerate(lines[:root_end]) if re.match(r'^\s*' + key + r'\s*=', line)]
         if len(matches) != 1 or lines[matches[0]] != item['new']:
+            if retain_edited_keys:
+                continue
             raise ValueError(f'config managed key drift: {key}')
         i = matches[0]
         if item['old'] is None:
@@ -171,7 +173,7 @@ def validate_state(state: dict, scope: str, base: Path, config_path: Path, skill
             raise ValueError('invalid state managed file path')
 
 
-def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool) -> tuple[dict, dict[Path, bytes | None], Path]:
+def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, reset_model: bool = False) -> tuple[dict, dict[Path, bytes | None], Path]:
     base, state_path, config_path, skill_dir = targets(scope, home, workspace)
     state_bytes = read(state_path)
     old_state = json.loads(state_bytes) if state_bytes else None
@@ -218,7 +220,7 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool) -> t
     changes[agent_path], suffix = agent_add(old_agent, block.encode())
     current_config = read(config_path)
     if old_state:
-        current_config = config_remove(current_config, old_state['config_entries'])
+        current_config = config_remove(current_config, old_state['config_entries'], retain_edited_keys=reset_model)
     new_config, entries = config_edit(current_config, keep_model)
     if entries or (old_state and old_state['config_entries']):
         changes[config_path] = new_config
@@ -307,8 +309,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--scope', choices=('global', 'workspace'), required=True)
     parser.add_argument('--codex-home', type=Path, default=Path(os.environ.get('CODEX_HOME', '~/.codex')).expanduser())
     parser.add_argument('--workspace', type=Path, default=Path.cwd())
-    parser.add_argument('--keep-model', action='store_true')
+    model = parser.add_mutually_exclusive_group()
+    model.add_argument('--keep-model', action='store_true')
+    model.add_argument('--reset-model', action='store_true', help='on upgrade, restore the workflow model defaults and record later model edits for uninstall')
     args = parser.parse_args(argv)
+    if args.reset_model and args.command != 'install':
+        parser.error('--reset-model requires install')
     home, workspace = args.codex_home.expanduser().resolve(), args.workspace.expanduser().resolve()
     try:
         if args.command == 'status':
@@ -322,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
             with target_lock(state_path.with_name(state_path.name + '.lock')):
                 READS = {}
                 try:
-                    state, changes, _ = (plan_install(args.scope, home, workspace, args.keep_model) if args.command == 'install' else plan_uninstall(args.scope, home, workspace))
+                    state, changes, _ = (plan_install(args.scope, home, workspace, args.keep_model, args.reset_model) if args.command == 'install' else plan_uninstall(args.scope, home, workspace))
                     apply(changes, state, args.command == 'uninstall')
                 finally:
                     READS = None
