@@ -1,0 +1,115 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+if __package__:
+    from . import routing_usage
+else:
+    import routing_usage
+
+
+def write_session(directory: Path, filename: str, session_id: str, usage: dict | None, *, parent: str | None = None, role: str | None = None) -> None:
+    events = [{"type": "session_meta", "payload": {"id": session_id}}]
+    if parent is not None:
+        events[0]["payload"]["source"] = {"subagent": {"thread_spawn": {
+            "parent_thread_id": parent,
+            "agent_role": role,
+        }}}
+    if usage is not None:
+        events.append({"type": "event_msg", "payload": {"type": "token_count", "info": {"total_token_usage": usage}}})
+    (directory / filename).write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+
+
+def usage(input_tokens: int, output_tokens: int) -> dict[str, int]:
+    return {
+        "input_tokens": input_tokens,
+        "cached_input_tokens": 0,
+        "output_tokens": output_tokens,
+        "reasoning_output_tokens": 0,
+        "total_tokens": input_tokens + output_tokens,
+    }
+
+
+class ReadUsageTests(unittest.TestCase):
+    def test_sums_root_and_child_usage_and_publishes_safe_role(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            write_session(directory, "root.jsonl", "root-id", usage(10, 2))
+            write_session(directory, "child.jsonl", "child-id", usage(4, 3), parent="root-id", role="ultra-scout")
+            result = routing_usage.read_usage(directory, "root-id", {"child-id"})
+        self.assertTrue(result["worker_observation"])
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["workers"], [{"role": "ultra-scout", "usage": usage(4, 3)}])
+        self.assertEqual(result["total_usage"], usage(14, 5))
+
+    def test_worker_is_observed_even_when_usage_is_missing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            write_session(directory, "root.jsonl", "root-id", usage(1, 0))
+            write_session(directory, "child.jsonl", "child-id", None, parent="root-id", role="ultra-reviewer")
+            result = routing_usage.read_usage(directory, "root-id", {"child-id"})
+        self.assertEqual(result["workers"], [{"role": "ultra-reviewer", "usage": None}])
+        self.assertTrue(result["worker_observation"])
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["total_usage"])
+
+    def test_duplicate_session_identity_makes_counts_unavailable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            write_session(directory, "root-a.jsonl", "root-id", usage(1, 0))
+            write_session(directory, "root-b.jsonl", "root-id", usage(1, 0))
+            result = routing_usage.read_usage(directory, "root-id", set())
+        self.assertFalse(result["worker_observation"])
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["root_usage"])
+        self.assertIsNone(result["total_usage"])
+
+    def test_corrupt_file_invalidates_aggregate_without_leaking_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            write_session(directory, "root.jsonl", "root-id", usage(1, 0))
+            (directory / "broken.jsonl").write_text("not json\n", encoding="utf-8")
+            result = routing_usage.read_usage(directory, "root-id", set())
+        self.assertFalse(result["worker_observation"])
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["total_usage"])
+        self.assertNotIn("broken.jsonl", repr(result))
+
+    def test_unrecognized_role_is_generic_and_incomplete(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            write_session(directory, "root.jsonl", "root-id", usage(1, 0))
+            write_session(directory, "child.jsonl", "child-id", usage(0, 2), parent="root-id", role="private-role-name")
+            result = routing_usage.read_usage(directory, "root-id", {"child-id"})
+        self.assertEqual(result["workers"][0]["role"], "worker")
+        self.assertFalse(result["complete"])
+
+    def test_last_only_usage_is_unavailable_due_to_duplicate_event_ambiguity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            events = [
+                {"type": "session_meta", "payload": {"id": "root-id"}},
+                {"type": "event_msg", "payload": {"type": "token_count", "info": {"last_token_usage": usage(2, 0)}}},
+            ]
+            (directory / "root.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+            result = routing_usage.read_usage(directory, "root-id", set())
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["root_usage"])
+
+    def test_non_monotonic_cumulative_usage_is_unavailable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            events = [
+                {"type": "session_meta", "payload": {"id": "root-id"}},
+                {"type": "event_msg", "payload": {"type": "token_count", "info": {"total_token_usage": usage(5, 0)}}},
+                {"type": "event_msg", "payload": {"type": "token_count", "info": {"total_token_usage": usage(3, 0)}}},
+            ]
+            (directory / "root.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+            result = routing_usage.read_usage(directory, "root-id", set())
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["root_usage"])
+
+
+if __name__ == "__main__":
+    unittest.main()

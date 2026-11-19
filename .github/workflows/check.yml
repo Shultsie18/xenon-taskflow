@@ -33,3 +33,9 @@ jobs:
 
       - name: Check benchmark dry run
         run: python bench/run.py --dry-run
+
+      - name: Check routing demo dry run
+        run: python bench/routing.py --dry-run
+
+      - name: Replay the recorded routing demo
+        run: python bench/routing.py --replay demos/results.json

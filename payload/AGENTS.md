@@ -16,6 +16,8 @@ Select the least expensive route likely to meet the acceptance criteria. Raise m
 
 State each worker's task, write/read ownership, outcome, relevant constraints, and acceptance evidence. When the spawn tool allows, use `fork_turns=none` and pass only the context the worker needs. Keep mutable workspaces disjoint. Give read-only workers read-only work. Workers report concise findings with exact file, line, command, or source references. The root retains decisions, integration, and final claims. If an assigned model or role is unavailable, retry with a model actually exposed by the current host, lower effort, or complete the bounded work directly. Report the fallback when material.
 
+When separate evidence is required, route a narrow fact-finding assignment to `ultra-scout` and a release-critical sign-off to `ultra-qa`. Wait for the worker's evidence before reporting it as complete. If a worker cannot run, perform useful direct checks and report the independent gate as pending, even if a direct check already finds a blocker. Avoid retrying an unavailable role.
+
 ## Verification and finish
 
 Define the observable outcome before implementation. Run the smallest checks that cover changed behavior and important regressions. Ask for independent verification when risk or scope justifies its cost. Repair concrete findings and recheck the affected behavior. Never claim checks, model access, deployment, or user-visible effects without evidence. Finish with the result, checks and outcomes, and any material uncertainty in as few words as clarity permits.

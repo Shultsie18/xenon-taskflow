@@ -498,7 +498,7 @@ def run_trial(
             "-",
         ]
         if root_only:
-            command[1:1] = ["--disable", "multi_agent", "--disable", "multi_agent_v2"]
+            command[1:1] = ["-c", "agents.enabled=false", "--disable", "multi_agent", "--disable", "multi_agent_v2"]
         model_started = time.monotonic()
         completed = subprocess.run(
             command,

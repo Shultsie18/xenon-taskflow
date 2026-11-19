@@ -4,3 +4,4 @@ __pycache__/
 .ultra-optimized-install.json
 .ultra-optimized-install.json.lock
 bench/result.json
+dist/

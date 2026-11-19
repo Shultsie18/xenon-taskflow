@@ -1,0 +1,57 @@
+import contextlib
+import io
+import json
+import unittest
+from pathlib import Path
+
+import routing
+
+
+class RoutingTests(unittest.TestCase):
+    def test_routine_and_fallback_require_observed_zero_workers(self):
+        for name in ("routine", "fallback"):
+            case = routing.CASES[name]
+            answer = {"answer": case.answer, "evidence": case.evidence}
+            self.assertTrue(all(routing.checks_for(case, answer, {"workers": [], "worker_observation": True}, False, True).values()))
+            self.assertFalse(routing.checks_for(case, answer, {"workers": []}, False, True)["routing"])
+
+    def test_correct_verdict_does_not_imply_independent_evidence(self):
+        case = routing.CASES["fallback"]
+        checks = routing.checks_for(case, {"answer": "HOLD", "evidence": "completed"},
+                                    {"workers": [], "worker_observation": True}, False, True)
+        self.assertTrue(checks["answer"])
+        self.assertFalse(checks["evidence_status"])
+
+    def test_role_choice_comes_from_session_evidence(self):
+        for name in ("delegation", "qa"):
+            case = routing.CASES[name]
+            answer = {"answer": case.answer, "evidence": case.evidence}
+            usage = {"workers": [{"role": case.role}], "worker_observation": True}
+            self.assertTrue(all(routing.checks_for(case, answer, usage, True, True).values()))
+            usage["workers"] = [{"role": "ultra-builder"}]
+            self.assertFalse(routing.checks_for(case, answer, usage, True, True)["routing"])
+
+    def test_wait_can_identify_a_child_without_counting_as_spawn(self):
+        raw = '\n'.join(json.dumps(event) for event in (
+            {"type": "thread.started", "thread_id": "root"},
+            {"type": "item.completed", "item": {"type": "collab_tool_call", "tool": "wait",
+             "status": "completed", "receiver_thread_ids": ["child"]}},
+        ))
+        self.assertEqual(routing.read_events(raw), ("root", {"child"}, False))
+
+    def test_disabled_case_turns_off_agents_in_host_config(self):
+        options = routing.agent_args(False)
+        self.assertIn("agents.enabled=false", options)
+        self.assertNotIn("--enable", options)
+
+    def test_dry_run_and_saved_replay_are_free_of_model_calls(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(routing.main(["--dry-run"]), 0)
+        self.assertEqual(len(json.loads(output.getvalue())["planned"]), 4)
+        report = routing.replay(Path(__file__).resolve().parents[1] / "demos" / "results.json")
+        self.assertEqual(report["mode"], "replay")
+        self.assertEqual(sum(trial["passed"] for trial in report["trials"]), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
