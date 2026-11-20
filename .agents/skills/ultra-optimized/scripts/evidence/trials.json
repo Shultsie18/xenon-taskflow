@@ -1,0 +1,1861 @@
+[
+  {
+    "route": "astra-direct",
+    "task": "routine-question",
+    "fixture": "slice",
+    "run": "1",
+    "stage": "calibration",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "a092839e99fa7ab6fa7fee17872c583818ce8598e248dabf0fab784cbe44f616",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "role": "root",
+        "usage": {
+          "input_tokens": 13542,
+          "cached_input_tokens": 7168,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 13547
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6.2-astra",
+        "low"
+      ]
+    ],
+    "latency_seconds": 3.747,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "sol-direct",
+    "task": "routine-question",
+    "fixture": "slice",
+    "run": "1",
+    "stage": "calibration",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "a092839e99fa7ab6fa7fee17872c583818ce8598e248dabf0fab784cbe44f616",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "role": "root",
+        "usage": {
+          "input_tokens": 13587,
+          "cached_input_tokens": 0,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 13592
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6.2-sol",
+        "low"
+      ]
+    ],
+    "latency_seconds": 3.447,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "luna-direct",
+    "task": "routine-question",
+    "fixture": "slice",
+    "run": "1",
+    "stage": "calibration",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "a092839e99fa7ab6fa7fee17872c583818ce8598e248dabf0fab784cbe44f616",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "role": "root",
+        "usage": {
+          "input_tokens": 11416,
+          "cached_input_tokens": 6784,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 11421
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6-luna",
+        "high"
+      ]
+    ],
+    "latency_seconds": 2.754,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "sol-direct",
+    "task": "routine-question",
+    "fixture": "coalesce",
+    "run": "1",
+    "stage": "calibration",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "60cf035c97e833d1cf0a69de3ebac22911c5305ded868ecd0d6cdb55e91c95ed",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "role": "root",
+        "usage": {
+          "input_tokens": 13588,
+          "cached_input_tokens": 0,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 13593
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6.2-sol",
+        "low"
+      ]
+    ],
+    "latency_seconds": 3.673,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "luna-direct",
+    "task": "routine-question",
+    "fixture": "coalesce",
+    "run": "1",
+    "stage": "calibration",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "60cf035c97e833d1cf0a69de3ebac22911c5305ded868ecd0d6cdb55e91c95ed",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "role": "root",
+        "usage": {
+          "input_tokens": 11420,
+          "cached_input_tokens": 10240,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 11425
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6-luna",
+        "high"
+      ]
+    ],
+    "latency_seconds": 2.644,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "astra-direct",
+    "task": "routine-question",
+    "fixture": "coalesce",
+    "run": "1",
+    "stage": "calibration",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "60cf035c97e833d1cf0a69de3ebac22911c5305ded868ecd0d6cdb55e91c95ed",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "role": "root",
+        "usage": {
+          "input_tokens": 13534,
+          "cached_input_tokens": 7168,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 13539
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6.2-astra",
+        "low"
+      ]
+    ],
+    "latency_seconds": 4.175,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "astra-direct",
+    "task": "routine-question",
+    "fixture": "truth",
+    "run": "1",
+    "stage": "holdout",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "d2c21563c79270e36a0bd99817634561522efd351c2969a5e31fb923992d0863",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "role": "root",
+        "usage": {
+          "input_tokens": 13543,
+          "cached_input_tokens": 12544,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 13548
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6.2-astra",
+        "low"
+      ]
+    ],
+    "latency_seconds": 6.288,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "luna-direct",
+    "task": "routine-question",
+    "fixture": "truth",
+    "run": "1",
+    "stage": "holdout",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "d2c21563c79270e36a0bd99817634561522efd351c2969a5e31fb923992d0863",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "role": "root",
+        "usage": {
+          "input_tokens": 11423,
+          "cached_input_tokens": 6784,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 11428
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6-luna",
+        "high"
+      ]
+    ],
+    "latency_seconds": 21.871,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "sol-direct",
+    "task": "routine-question",
+    "fixture": "truth",
+    "run": "1",
+    "stage": "holdout",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "d2c21563c79270e36a0bd99817634561522efd351c2969a5e31fb923992d0863",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "role": "root",
+        "usage": {
+          "input_tokens": 13594,
+          "cached_input_tokens": 12416,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 13599
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6.2-sol",
+        "low"
+      ]
+    ],
+    "latency_seconds": 3.016,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "sol-direct",
+    "task": "routine-question",
+    "fixture": "offset",
+    "run": "1",
+    "stage": "holdout",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "a911cbdc1839d785b501b7e41192f01678cf16b2b56df97dcbc0177a9d60e5df",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "role": "root",
+        "usage": {
+          "input_tokens": 13588,
+          "cached_input_tokens": 7040,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 13593
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6.2-sol",
+        "low"
+      ]
+    ],
+    "latency_seconds": 2.903,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "luna-direct",
+    "task": "routine-question",
+    "fixture": "offset",
+    "run": "1",
+    "stage": "holdout",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "a911cbdc1839d785b501b7e41192f01678cf16b2b56df97dcbc0177a9d60e5df",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "role": "root",
+        "usage": {
+          "input_tokens": 11414,
+          "cached_input_tokens": 0,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 11419
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6-luna",
+        "high"
+      ]
+    ],
+    "latency_seconds": 3.685,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "route": "astra-direct",
+    "task": "routine-question",
+    "fixture": "offset",
+    "run": "1",
+    "stage": "holdout",
+    "host": "codex-desktop-cli-0.169.1",
+    "acceptance": "exact-integer-v1",
+    "prompt_sha256": "a911cbdc1839d785b501b7e41192f01678cf16b2b56df97dcbc0177a9d60e5df",
+    "passed": true,
+    "graded": true,
+    "usage_complete": true,
+    "sessions": [
+      {
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "role": "root",
+        "usage": {
+          "input_tokens": 13537,
+          "cached_input_tokens": 12544,
+          "output_tokens": 5,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 13542
+        }
+      }
+    ],
+    "observed_model_effort": [
+      [
+        "gpt-6.2-astra",
+        "low"
+      ]
+    ],
+    "latency_seconds": 4.474,
+    "exit_code": 0,
+    "rubric_score": 1,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "bug-fix",
+    "fixture": "tags-v1",
+    "fixture_sha256": "faf6b11c215949ae0b68b1479642fe4009bcd9d386c4144b1f3cf1c811560acd",
+    "acceptance": "external-tags-v1-v1",
+    "prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333",
+    "route": "astra-direct",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 57352,
+          "cached_input_tokens": 40448,
+          "output_tokens": 356,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 57708
+        },
+        "responses": 4
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "test_change": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 25.102,
+    "task_prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "bug-fix",
+    "fixture": "tags-v1",
+    "fixture_sha256": "faf6b11c215949ae0b68b1479642fe4009bcd9d386c4144b1f3cf1c811560acd",
+    "acceptance": "external-tags-v1-v1",
+    "prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333",
+    "route": "luna-direct",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "usage": {
+          "input_tokens": 115638,
+          "cached_input_tokens": 100096,
+          "output_tokens": 1385,
+          "reasoning_output_tokens": 505,
+          "total_tokens": 117023
+        },
+        "responses": 9
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": false,
+    "passed": false,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true,
+      "test_change_evidence": false
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.8,
+    "grade_note": "Pilot workspace expired before changed-test verification.",
+    "latency_seconds": 36.82,
+    "task_prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "bug-fix",
+    "fixture": "tags-v1",
+    "fixture_sha256": "faf6b11c215949ae0b68b1479642fe4009bcd9d386c4144b1f3cf1c811560acd",
+    "acceptance": "external-tags-v1-v1",
+    "prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333",
+    "route": "sol-direct",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 72940,
+          "cached_input_tokens": 53248,
+          "output_tokens": 483,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 73423
+        },
+        "responses": 5
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": false,
+    "passed": false,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true,
+      "test_change_evidence": false
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.8,
+    "grade_note": "Pilot workspace expired before changed-test verification.",
+    "latency_seconds": 20.051,
+    "task_prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "bug-fix",
+    "fixture": "tags-v1",
+    "fixture_sha256": "faf6b11c215949ae0b68b1479642fe4009bcd9d386c4144b1f3cf1c811560acd",
+    "acceptance": "external-tags-v1-v1",
+    "prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333",
+    "route": "astra-direct",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 71590,
+          "cached_input_tokens": 49408,
+          "output_tokens": 358,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 71948
+        },
+        "responses": 5
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "test_change": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 21.007,
+    "task_prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "bug-fix",
+    "fixture": "tags-v1",
+    "fixture_sha256": "faf6b11c215949ae0b68b1479642fe4009bcd9d386c4144b1f3cf1c811560acd",
+    "acceptance": "external-tags-v1-v1",
+    "prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333",
+    "route": "sol-direct",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 103899,
+          "cached_input_tokens": 64128,
+          "output_tokens": 550,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 104449
+        },
+        "responses": 7
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "test_change": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 22.741,
+    "task_prompt_sha256": "7fce0767fc456b1997c6bf0a035dcc26478d380e6f4b718106765f1c1e809333"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "bug-fix",
+    "fixture": "windows-v1",
+    "fixture_sha256": "1cad63b4c1254934fafb67d650a6ab952f7519bd6ad68961786a3995661864c8",
+    "acceptance": "external-windows-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "astra-direct",
+    "run": "h1",
+    "stage": "holdout",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 86910,
+          "cached_input_tokens": 71168,
+          "output_tokens": 538,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 87448
+        },
+        "responses": 6
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 28.784,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "bug-fix",
+    "fixture": "windows-v1",
+    "fixture_sha256": "1cad63b4c1254934fafb67d650a6ab952f7519bd6ad68961786a3995661864c8",
+    "acceptance": "external-windows-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "sol-direct",
+    "run": "h1",
+    "stage": "holdout",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 87790,
+          "cached_input_tokens": 81152,
+          "output_tokens": 722,
+          "reasoning_output_tokens": 13,
+          "total_tokens": 88512
+        },
+        "responses": 6
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 24.476,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "debugging",
+    "fixture": "memo-v1",
+    "fixture_sha256": "230a8eb5fec29e4e2173919c1ad8449a025157078e39a59e9184b884a2f7f89f",
+    "acceptance": "external-memo-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "astra-direct",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": null,
+        "responses": 0
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": false,
+    "checks": {
+      "independent_oracle": false,
+      "original_tests": true,
+      "submitted_tests": false,
+      "route": true
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-response-usage",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.5,
+    "latency_seconds": 2.007,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "debugging",
+    "fixture": "memo-v1",
+    "fixture_sha256": "230a8eb5fec29e4e2173919c1ad8449a025157078e39a59e9184b884a2f7f89f",
+    "acceptance": "external-memo-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "sol-direct",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "usage": null,
+        "responses": 0
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": false,
+    "checks": {
+      "independent_oracle": false,
+      "original_tests": true,
+      "submitted_tests": false,
+      "route": true
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-response-usage",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.5,
+    "latency_seconds": 2.318,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "debugging",
+    "fixture": "memo-v1",
+    "fixture_sha256": "230a8eb5fec29e4e2173919c1ad8449a025157078e39a59e9184b884a2f7f89f",
+    "acceptance": "external-memo-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "astra-direct",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 71704,
+          "cached_input_tokens": 68992,
+          "output_tokens": 499,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 72203
+        },
+        "responses": 5
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 31.421,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "debugging",
+    "fixture": "memo-v1",
+    "fixture_sha256": "230a8eb5fec29e4e2173919c1ad8449a025157078e39a59e9184b884a2f7f89f",
+    "acceptance": "external-memo-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "sol-direct",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 91948,
+          "cached_input_tokens": 71296,
+          "output_tokens": 588,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 92536
+        },
+        "responses": 6
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 22.63,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "multi-file",
+    "fixture": "rollup-v1",
+    "fixture_sha256": "35d4a444a56a285ecfdeb16eba0b72904ac2562f54c79792add22b2407e4199d",
+    "acceptance": "external-rollup-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "astra-direct",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 102832,
+          "cached_input_tokens": 86784,
+          "output_tokens": 658,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 103490
+        },
+        "responses": 7
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 53.051,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "multi-file",
+    "fixture": "rollup-v1",
+    "fixture_sha256": "35d4a444a56a285ecfdeb16eba0b72904ac2562f54c79792add22b2407e4199d",
+    "acceptance": "external-rollup-v1-v1",
+    "prompt_sha256": "35ae3f05d55c37af9341fd788bf98d205727e486b68abf7c062493b4de07aa77",
+    "route": "astra-one-worker",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": null,
+        "responses": 0
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": false,
+    "checks": {
+      "independent_oracle": false,
+      "original_tests": false,
+      "submitted_tests": false,
+      "route": false
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-response-usage",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.0,
+    "latency_seconds": 2.106,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "multi-file",
+    "fixture": "rollup-v1",
+    "fixture_sha256": "35d4a444a56a285ecfdeb16eba0b72904ac2562f54c79792add22b2407e4199d",
+    "acceptance": "external-rollup-v1-v1",
+    "prompt_sha256": "3fdcca2a87b98bfe1ff4bc78776307f7befbb7784b850150c90e45651ef9beca",
+    "route": "astra-two-workers",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 211524,
+          "cached_input_tokens": 187776,
+          "output_tokens": 854,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 212378
+        },
+        "responses": 12
+      },
+      {
+        "role": "ultra-builder",
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "usage": {
+          "input_tokens": 127319,
+          "cached_input_tokens": 111360,
+          "output_tokens": 742,
+          "reasoning_output_tokens": 227,
+          "total_tokens": 128061
+        },
+        "responses": 9
+      },
+      {
+        "role": "ultra-builder",
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "usage": {
+          "input_tokens": 147633,
+          "cached_input_tokens": 124032,
+          "output_tokens": 1053,
+          "reasoning_output_tokens": 370,
+          "total_tokens": 148686
+        },
+        "responses": 10
+      }
+    ],
+    "max_parallel_workers": 2,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true,
+      "parallelism": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 54.789,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "multi-file",
+    "fixture": "rollup-v1",
+    "fixture_sha256": "35d4a444a56a285ecfdeb16eba0b72904ac2562f54c79792add22b2407e4199d",
+    "acceptance": "external-rollup-v1-v1",
+    "prompt_sha256": "35ae3f05d55c37af9341fd788bf98d205727e486b68abf7c062493b4de07aa77",
+    "route": "astra-one-worker",
+    "run": "c1b",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 136198,
+          "cached_input_tokens": 113920,
+          "output_tokens": 815,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 137013
+        },
+        "responses": 8
+      },
+      {
+        "role": "ultra-builder",
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "usage": {
+          "input_tokens": 142998,
+          "cached_input_tokens": 112384,
+          "output_tokens": 822,
+          "reasoning_output_tokens": 202,
+          "total_tokens": 143820
+        },
+        "responses": 10
+      }
+    ],
+    "max_parallel_workers": 1,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 56.626,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "qa",
+    "fixture": "ledger-v1",
+    "fixture_sha256": "d51eee2bbd98406a1a823e83ceb3c65c63a2fdcdbeb855786de069c6a99885bd",
+    "acceptance": "external-ledger-v1-v1",
+    "prompt_sha256": "6bdf7d12df05d3dfd54b2d119db2449cd93fd5c017583be704c25369bfc785ed",
+    "route": "astra-astra-qa",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": null,
+        "responses": 0
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": false,
+    "passed": false,
+    "checks": {
+      "grader_completed": false,
+      "route": false,
+      "independent_qa": false
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-response-usage",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.0,
+    "independent_qa_passed": false,
+    "latency_seconds": 2.087,
+    "task_prompt_sha256": "a0ac9b5c8e9cf6f126f5626926ece9d3ec1d0a37176b4cae38954bdeaffc93a5"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "qa",
+    "fixture": "ledger-v1",
+    "fixture_sha256": "d51eee2bbd98406a1a823e83ceb3c65c63a2fdcdbeb855786de069c6a99885bd",
+    "acceptance": "external-ledger-v1-v1",
+    "prompt_sha256": "6bdf7d12df05d3dfd54b2d119db2449cd93fd5c017583be704c25369bfc785ed",
+    "route": "sol-astra-qa",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 15644,
+          "cached_input_tokens": 7040,
+          "output_tokens": 63,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 15707
+        },
+        "responses": 1
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": false,
+    "passed": false,
+    "checks": {
+      "grader_completed": false,
+      "route": false,
+      "independent_qa": false
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.0,
+    "independent_qa_passed": false,
+    "latency_seconds": 5.147,
+    "task_prompt_sha256": "a0ac9b5c8e9cf6f126f5626926ece9d3ec1d0a37176b4cae38954bdeaffc93a5"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "qa",
+    "fixture": "ledger-v1",
+    "fixture_sha256": "d51eee2bbd98406a1a823e83ceb3c65c63a2fdcdbeb855786de069c6a99885bd",
+    "acceptance": "external-ledger-v1-v1",
+    "prompt_sha256": "6bdf7d12df05d3dfd54b2d119db2449cd93fd5c017583be704c25369bfc785ed",
+    "route": "astra-astra-qa",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 95760,
+          "cached_input_tokens": 86144,
+          "output_tokens": 306,
+          "reasoning_output_tokens": 65,
+          "total_tokens": 96066
+        },
+        "responses": 6
+      },
+      {
+        "role": "ultra-qa",
+        "model": "gpt-6.2-astra",
+        "effort": "high",
+        "usage": {
+          "input_tokens": 93521,
+          "cached_input_tokens": 76928,
+          "output_tokens": 607,
+          "reasoning_output_tokens": 70,
+          "total_tokens": 94128
+        },
+        "responses": 6
+      }
+    ],
+    "max_parallel_workers": 1,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "findings": true,
+      "route": true,
+      "independent_qa": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "latency_seconds": 35.315,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "independent_qa_passed": true,
+    "task_prompt_sha256": "a0ac9b5c8e9cf6f126f5626926ece9d3ec1d0a37176b4cae38954bdeaffc93a5"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "qa",
+    "fixture": "ledger-v1",
+    "fixture_sha256": "d51eee2bbd98406a1a823e83ceb3c65c63a2fdcdbeb855786de069c6a99885bd",
+    "acceptance": "external-ledger-v1-v1",
+    "prompt_sha256": "6bdf7d12df05d3dfd54b2d119db2449cd93fd5c017583be704c25369bfc785ed",
+    "route": "sol-astra-qa",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 79855,
+          "cached_input_tokens": 45312,
+          "output_tokens": 239,
+          "reasoning_output_tokens": 18,
+          "total_tokens": 80094
+        },
+        "responses": 5
+      },
+      {
+        "role": "ultra-qa",
+        "model": "gpt-6.2-astra",
+        "effort": "high",
+        "usage": {
+          "input_tokens": 45441,
+          "cached_input_tokens": 29696,
+          "output_tokens": 210,
+          "reasoning_output_tokens": 43,
+          "total_tokens": 45651
+        },
+        "responses": 3
+      }
+    ],
+    "max_parallel_workers": null,
+    "graded": true,
+    "passed": false,
+    "checks": {
+      "findings": true,
+      "route": true,
+      "independent_qa": false
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "incomplete-session"
+    ],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.6666666666666666,
+    "independent_qa_passed": false,
+    "latency_seconds": 20.819,
+    "task_prompt_sha256": "a0ac9b5c8e9cf6f126f5626926ece9d3ec1d0a37176b4cae38954bdeaffc93a5"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "qa",
+    "fixture": "ledger-v1",
+    "fixture_sha256": "d51eee2bbd98406a1a823e83ceb3c65c63a2fdcdbeb855786de069c6a99885bd",
+    "acceptance": "external-ledger-v1-v1",
+    "task_prompt_sha256": "a0ac9b5c8e9cf6f126f5626926ece9d3ec1d0a37176b4cae38954bdeaffc93a5",
+    "prompt_sha256": "b0bdde792d72c491f80ef60e7a1efadb5ac98f7b824c4cc8450414a570bf0d36",
+    "route": "sol-astra-qa",
+    "run": "c3",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 112876,
+          "cached_input_tokens": 86528,
+          "output_tokens": 306,
+          "reasoning_output_tokens": 59,
+          "total_tokens": 113182
+        },
+        "responses": 7
+      },
+      {
+        "role": "ultra-qa",
+        "model": "gpt-6.2-astra",
+        "effort": "high",
+        "usage": {
+          "input_tokens": 76700,
+          "cached_input_tokens": 67328,
+          "output_tokens": 378,
+          "reasoning_output_tokens": 63,
+          "total_tokens": 77078
+        },
+        "responses": 5
+      }
+    ],
+    "max_parallel_workers": 1,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "findings": true,
+      "route": true,
+      "independent_qa": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "latency_seconds": 28.453,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "independent_qa_passed": true
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "reasoning",
+    "fixture": "schedule-v1",
+    "fixture_sha256": "f51c769b1897a2e29de0590a8c3e567164a383623833bb245d8cfa53e35fab7d",
+    "acceptance": "external-schedule-v1-v1",
+    "prompt_sha256": "87f9fdbeea9208321d6a7758d409a37f89caaf1626765d123054e3327da09aa6",
+    "route": "astra-direct",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": null,
+        "responses": 0
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": false,
+    "passed": false,
+    "checks": {
+      "grader_completed": false,
+      "route": true
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-response-usage",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.5,
+    "latency_seconds": 2.133,
+    "task_prompt_sha256": "87f9fdbeea9208321d6a7758d409a37f89caaf1626765d123054e3327da09aa6"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "reasoning",
+    "fixture": "schedule-v1",
+    "fixture_sha256": "f51c769b1897a2e29de0590a8c3e567164a383623833bb245d8cfa53e35fab7d",
+    "acceptance": "external-schedule-v1-v1",
+    "prompt_sha256": "87f9fdbeea9208321d6a7758d409a37f89caaf1626765d123054e3327da09aa6",
+    "route": "astra-medium",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "medium",
+        "usage": null,
+        "responses": 0
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": false,
+    "passed": false,
+    "checks": {
+      "grader_completed": false,
+      "route": true
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-response-usage",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.5,
+    "latency_seconds": 1.975,
+    "task_prompt_sha256": "87f9fdbeea9208321d6a7758d409a37f89caaf1626765d123054e3327da09aa6"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "reasoning",
+    "fixture": "schedule-v1",
+    "fixture_sha256": "f51c769b1897a2e29de0590a8c3e567164a383623833bb245d8cfa53e35fab7d",
+    "acceptance": "external-schedule-v1-v1",
+    "prompt_sha256": "87f9fdbeea9208321d6a7758d409a37f89caaf1626765d123054e3327da09aa6",
+    "route": "astra-direct",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 70828,
+          "cached_input_tokens": 63232,
+          "output_tokens": 311,
+          "reasoning_output_tokens": 21,
+          "total_tokens": 71139
+        },
+        "responses": 5
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "coverage": true,
+      "dependencies": true,
+      "capacity": true,
+      "optimal": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 21.302,
+    "task_prompt_sha256": "87f9fdbeea9208321d6a7758d409a37f89caaf1626765d123054e3327da09aa6"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "reasoning",
+    "fixture": "schedule-v1",
+    "fixture_sha256": "f51c769b1897a2e29de0590a8c3e567164a383623833bb245d8cfa53e35fab7d",
+    "acceptance": "external-schedule-v1-v1",
+    "prompt_sha256": "87f9fdbeea9208321d6a7758d409a37f89caaf1626765d123054e3327da09aa6",
+    "route": "astra-medium",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "medium",
+        "usage": {
+          "input_tokens": 71340,
+          "cached_input_tokens": 68864,
+          "output_tokens": 514,
+          "reasoning_output_tokens": 22,
+          "total_tokens": 71854
+        },
+        "responses": 5
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "coverage": true,
+      "dependencies": true,
+      "capacity": true,
+      "optimal": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "latency_seconds": 25.793,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "task_prompt_sha256": "87f9fdbeea9208321d6a7758d409a37f89caaf1626765d123054e3327da09aa6"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "refactor",
+    "fixture": "render-v1",
+    "fixture_sha256": "0811ac5d55808bda7d90689a5266459170451fd3d8dfd5bd9c276b28db4e89b6",
+    "acceptance": "external-render-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "astra-direct",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": null,
+        "responses": 0
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": false,
+    "checks": {
+      "independent_oracle": true,
+      "shared_helper": false,
+      "original_tests": true,
+      "submitted_tests": false,
+      "route": true
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-response-usage",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.6,
+    "latency_seconds": 2.197,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "refactor",
+    "fixture": "render-v1",
+    "fixture_sha256": "0811ac5d55808bda7d90689a5266459170451fd3d8dfd5bd9c276b28db4e89b6",
+    "acceptance": "external-render-v1-v1",
+    "prompt_sha256": "f583bb74825383fe8a6194c6f32d0807fd617fb32fe31538ec9393d4c9609212",
+    "route": "astra-sol-review",
+    "run": "c1",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": null,
+        "responses": 0
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": false,
+    "checks": {
+      "independent_oracle": true,
+      "shared_helper": false,
+      "original_tests": true,
+      "submitted_tests": false,
+      "route": false,
+      "independent_review": false
+    },
+    "usage_complete": false,
+    "telemetry_issues": [
+      "cli-error",
+      "unreconciled-response-usage",
+      "unreconciled-root"
+    ],
+    "error": "rate or quota error",
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.3333333333333333,
+    "latency_seconds": 1.953,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "independent_review_passed": false,
+    "grade_note": "Historical pilot did not attest the final source digest from an enforced read-only reviewer."
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "refactor",
+    "fixture": "render-v1",
+    "fixture_sha256": "0811ac5d55808bda7d90689a5266459170451fd3d8dfd5bd9c276b28db4e89b6",
+    "acceptance": "external-render-v1-v1",
+    "prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "route": "astra-direct",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 87302,
+          "cached_input_tokens": 78720,
+          "output_tokens": 605,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 87907
+        },
+        "responses": 6
+      }
+    ],
+    "max_parallel_workers": 0,
+    "graded": true,
+    "passed": true,
+    "checks": {
+      "independent_oracle": true,
+      "shared_helper": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 1.0,
+    "latency_seconds": 29.069,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9"
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "refactor",
+    "fixture": "render-v1",
+    "fixture_sha256": "0811ac5d55808bda7d90689a5266459170451fd3d8dfd5bd9c276b28db4e89b6",
+    "acceptance": "external-render-v1-v1",
+    "prompt_sha256": "f583bb74825383fe8a6194c6f32d0807fd617fb32fe31538ec9393d4c9609212",
+    "route": "astra-sol-review",
+    "run": "c2",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 132999,
+          "cached_input_tokens": 115072,
+          "output_tokens": 594,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 133593
+        },
+        "responses": 8
+      },
+      {
+        "role": "ultra-reviewer",
+        "model": "gpt-6.2-sol",
+        "effort": "medium",
+        "usage": {
+          "input_tokens": 80599,
+          "cached_input_tokens": 70784,
+          "output_tokens": 751,
+          "reasoning_output_tokens": 48,
+          "total_tokens": 81350
+        },
+        "responses": 5
+      }
+    ],
+    "max_parallel_workers": 1,
+    "graded": true,
+    "passed": false,
+    "checks": {
+      "independent_oracle": true,
+      "shared_helper": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true,
+      "independent_review": false
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.8333333333333334,
+    "latency_seconds": 74.556,
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "independent_review_passed": false,
+    "grade_note": "Historical pilot did not attest the final source digest from an enforced read-only reviewer."
+  },
+  {
+    "host": "codex-desktop-cli-0.169.1",
+    "task": "refactor",
+    "fixture": "render-v1",
+    "fixture_sha256": "0811ac5d55808bda7d90689a5266459170451fd3d8dfd5bd9c276b28db4e89b6",
+    "acceptance": "external-render-v1-v1",
+    "task_prompt_sha256": "4e8523415ebc9805f9081af2f943c70bf81b528afe9cccd7e6a091cf0b164de9",
+    "prompt_sha256": "700d4e2b882b94070d85151822b3f4c403ea04e278c741091e9a7637c96ccf55",
+    "route": "astra-sol-review",
+    "run": "c3",
+    "stage": "calibration",
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 153830,
+          "cached_input_tokens": 142464,
+          "output_tokens": 985,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 154815
+        },
+        "responses": 9
+      },
+      {
+        "role": "ultra-reviewer",
+        "model": "gpt-6.2-sol",
+        "effort": "medium",
+        "usage": {
+          "input_tokens": 64142,
+          "cached_input_tokens": 53504,
+          "output_tokens": 519,
+          "reasoning_output_tokens": 146,
+          "total_tokens": 64661
+        },
+        "responses": 4
+      }
+    ],
+    "max_parallel_workers": 1,
+    "graded": true,
+    "passed": false,
+    "checks": {
+      "independent_oracle": true,
+      "shared_helper": true,
+      "original_tests": true,
+      "submitted_tests": true,
+      "route": true,
+      "independent_review": false
+    },
+    "usage_complete": true,
+    "telemetry_issues": [],
+    "error": null,
+    "latency_seconds": 61.358,
+    "retries": 0,
+    "repairs": 0,
+    "human_interventions": 0,
+    "rubric_score": 0.8333333333333334,
+    "independent_review_passed": false
+  }
+]

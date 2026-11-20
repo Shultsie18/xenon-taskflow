@@ -16,6 +16,7 @@ class RoutingTests(unittest.TestCase):
         evidence = {"worker_observation": True, "workers": [{"role": "ultra-scout"}]}
         self.assertFalse(routing.checks_for(swarm, answer, evidence, True, True)["routing"])
         evidence["workers"].append({"role": "ultra-scout"})
+        evidence["completed_workers"] = 2
         self.assertTrue(all(routing.checks_for(swarm, answer, evidence, True, True).values()))
 
     def test_free_dry_run_uses_luna_and_tests_direct_routing(self):
@@ -44,6 +45,8 @@ class RoutingTests(unittest.TestCase):
             case = routing.CASES[name]
             answer = {"answer": case.answer, "evidence": case.evidence}
             usage = {"workers": [{"role": case.role}], "worker_observation": True}
+            self.assertFalse(routing.checks_for(case, answer, usage, True, True)["routing"])
+            usage["completed_workers"] = 1
             self.assertTrue(all(routing.checks_for(case, answer, usage, True, True).values()))
             usage["workers"] = [{"role": "ultra-builder"}]
             self.assertFalse(routing.checks_for(case, answer, usage, True, True)["routing"])

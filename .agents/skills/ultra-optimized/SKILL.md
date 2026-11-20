@@ -1,18 +1,14 @@
 ---
 name: ultra-optimized
-description: Optimize Codex task routing, agent count, model effort, and verification for cost per accepted result. Use for workflow design, delegation decisions, or model evaluations.
+description: Select and evaluate Codex task routes, model effort, and independent verification.
 ---
 
 # Ultra-Optimized Codex
 
-Use the smallest workflow that can reliably meet the requested outcome. For ordinary bounded work, solve directly. For larger work, read [evaluation.md](references/evaluation.md) only when designing or comparing a workflow or models.
+Answer routine questions in the current session. For substantive work, use the selector command in the applicable AGENTS instructions. Run it once per task unless the scope changes materially. A route supplied by the fresh-session launcher already includes the decision. Classify release-critical work by its consequences even when the edit is small.
 
-Route by uncertainty and risk. Delegate one bounded read-only question when its answer can change the plan. Split implementation only across independent surfaces with clear ownership. Use `ultra-reviewer` at medium effort for a routine focused review. Use `ultra-qa` at high effort for release-critical, broad, consequential, or disputed changes. Give either reviewer acceptance criteria and current evidence. Reviewers stay read-only and report prioritized findings with exact evidence. The root decides whether to repair and rechecks material findings.
+The installed [selector](scripts/selector.py) also supports `routine-question` for external callers choosing a fresh session. Use `--closed-answer` only for the measured integer-answer question type. Use `select --help` for input options and `launch --help` to start a fresh CLI session from a terminal. Ordinary chats keep their current root. Apply feasible worker and verification steps there and disclose material differences. Configure the evidence directory with `ULTRA_ROUTING_EVIDENCE` and its matching host ID with `ULTRA_ROUTING_HOST`. Use measurements from the same client and task class.
 
-Use the lowest-cost model and reasoning effort exposed by this host that meets the task's acceptance bar. Do not assume model names or capabilities from another Codex client. If a configured choice fails, use a tested available fallback and report the change.
+A worker gets one decision or deliverable, ownership boundaries and a check. Start independent packages together and collect their results once. Use a fresh context with just the required facts where supported. An unavailable worker leaves mandatory independent sign-off pending.
 
-Measure total usage per accepted result. Count the root, every worker, retries, review, and repair. Compare quality and required human correction alongside tokens or credits. Do not add standing agent counts, repeated context collection, broad validation, or documentation stages without a demonstrated payoff.
-
-
-## Measured optimization
-For model or delegation experiments, use `bench/optimize.py` and `docs/ADAPTIVE-OPTIMIZATION.md` from this repository to evaluate paired independently graded trials. Never treat root-only usage as full cost when descendants ran. A route is not promoted on unknown cost, missing independent acceptance, or fewer than three matched complete trials. The report does not change the configured root model; default automatic task routing continues through the installed AGENTS instructions.
+For workflow experiments, read [the evaluation guide](references/evaluation.md). Count root, workers, reviews, failures and repairs through independently verified completion.

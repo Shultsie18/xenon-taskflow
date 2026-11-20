@@ -21,6 +21,10 @@ KNOWN_ROLES = {"ultra-scout", "ultra-builder", "ultra-solver", "ultra-reviewer",
 def _usage(value: Any) -> dict[str, int] | None:
     if not isinstance(value, dict) or any(type(value.get(key)) is not int or value[key] < 0 for key in USAGE_KEYS):
         return None
+    if value["cached_input_tokens"] > value["input_tokens"] or value["reasoning_output_tokens"] > value["output_tokens"]:
+        return None
+    if value["total_tokens"] != value["input_tokens"] + value["output_tokens"]:
+        return None
     return {key: value[key] for key in USAGE_KEYS}
 
 
@@ -205,7 +209,10 @@ def read_usage(
             "usage": record["usage"],
         })
 
-    worker_observation = root is not None and not corrupt
+    # This directory belongs to a single trial. An orphan or second root means
+    # the observed tree cannot account for everything billed to that trial.
+    tree_complete = len(records) == 1 + len(descendants) and not ambiguous_parent
+    worker_observation = root is not None and not corrupt and tree_complete
     complete = worker_observation and not duplicate_ids and not ambiguous_parent
     if expected_children is not None and set(observed_ids) != expected_children:
         complete = False
@@ -222,6 +229,7 @@ def read_usage(
     total_usage = _sum_usage(usages) if complete else None
     return {
         "workers": workers,
+        "completed_workers": sum(record["interval"] is not None for record in observed_children),
         "max_parallel_workers": _max_parallel(observed_children) if worker_observation and not duplicate_ids else None,
         "worker_observation": worker_observation,
         "complete": complete,

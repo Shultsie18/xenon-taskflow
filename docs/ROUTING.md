@@ -36,3 +36,11 @@ No route changes Codex concurrency settings or guarantees that a configured mode
 ## Inspiration and originality
 
 The routing approach is conceptually inspired by [viettran-edgeAI/codex_workflow](https://github.com/viettran-edgeAI/codex_workflow). This diagram and the implementation in this repository are original; upstream code, wording, and diagrams are not copied.
+
+## Selecting a fresh CLI route
+
+The Plus/Pro skill ships a Python selector with the observed trials and the model-specific credit rates. A fresh launcher reads these files locally, checks the CLI version, then invokes Codex with the selected model and reasoning effort. In an open chat, the current root owns the task and can follow the worker and review instructions available there. A required independent review stays pending until a reviewer returns evidence. [Selector commands and promotion rules](ADAPTIVE-OPTIMIZATION.md)
+
+The release was tested with the desktop-bundled Codex CLI. Use the executable for the client you actually intend to run. The CLI model picker and model catalog expose supported effort levels, and unset concurrency settings defer to the host. [Official model selection](https://learn.chatgpt.com/docs/models) · [Official agent settings](https://learn.chatgpt.com/docs/config-file/config-reference)
+
+Custom reviewer instructions request read-only work. Codex workers inherit the parent session’s permissions. For an enforced read-only audit, start the reviewing session with a read-only sandbox. [Official subagent permissions](https://learn.chatgpt.com/docs/agent-configuration/subagents)

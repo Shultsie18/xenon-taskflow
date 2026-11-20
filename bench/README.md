@@ -72,3 +72,16 @@ To inspect a failed temporary workspace for debugging, add `--keep-artifacts`.
 That can leave generated source and model response files on disk. The temporary
 Codex home and login reference are always removed. Do not run this benchmark
 with user project files in its temporary fixture.
+
+## Reproduce the adaptive trials
+
+Run `python3 bench/report.py` for an offline replay. The [routing guide](../docs/ADAPTIVE-OPTIMIZATION.md) documents the evidence schema and promotion rule. The released [trial records](../.agents/skills/ultra-optimized/scripts/evidence/trials.json) contain the model, reasoning effort, role, token counts, grading outcome and duration for each recorded attempt. See the [scope activation demo](../demos/activation-1.4.0.json) for separate installed-client evidence.
+
+For live execution, pass the authenticated Codex CLI you want to test, with Python 3.11+ on a supported grading host. Each invocation uses a fresh fixture and a temporary Codex home. Choose a fresh results path and preserve failed attempts when combining results. These commands use model quota.
+
+```sh
+python3 bench/questions.py --codex /path/to/codex --routes astra-direct sol-direct luna-direct \
+  --output fresh-questions.json
+python3 bench/trials.py --codex /path/to/codex --fixture rollup-v1 --route astra-two-workers \
+  --run replication-1 --stage calibration --out fresh-rollup.json
+```

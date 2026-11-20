@@ -68,6 +68,22 @@ class ReadUsageTests(unittest.TestCase):
         self.assertFalse(result["complete"])
         self.assertIsNone(result["total_usage"])
 
+    def test_unlinked_session_prevents_cheap_direct_pass(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            write_session(directory, "root.jsonl", "root", usage(2, 1))
+            write_session(directory, "orphan.jsonl", "child", usage(2, 1), parent="absent", role="ultra-scout")
+            result = routing_usage.read_usage(directory, "root", set())
+        self.assertFalse(result["worker_observation"])
+        self.assertIsNone(result["total_usage"])
+
+    def test_impossible_token_counts_are_incomplete(self):
+        for key in ("cached_input_tokens", "reasoning_output_tokens", "total_tokens"):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as temp:
+                directory = Path(temp)
+                write_session(directory, "root.jsonl", "root", usage(2, 1) | {key: 999})
+                self.assertFalse(routing_usage.read_usage(directory, "root")["complete"])
+
     def test_duplicate_session_identity_makes_counts_unavailable(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
