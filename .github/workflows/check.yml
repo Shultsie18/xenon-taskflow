@@ -42,3 +42,15 @@ jobs:
 
       - name: Replay the recorded plan comparisons
         run: python bench/routing.py --replay demos/plan-results.json --format markdown
+
+      - name: Replay accepted-task costs and verify packaged routes
+        run: |
+          python bench/report.py
+          python bench/optimize.py --host codex-desktop-cli-0.169.1 --output /tmp/route-evidence.json > /dev/null
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          classes = json.loads(Path("/tmp/route-evidence.json").read_text())["classes"]
+          assert classes["routine-question"]["selected"] == "luna-direct"
+          assert classes["release-critical"]["baseline"].endswith("qa")
+          PYTHON

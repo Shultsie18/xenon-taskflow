@@ -2,11 +2,15 @@ import contextlib
 import io
 import json
 import os
+import shlex
+import subprocess
+import sys
 import stat
 from pathlib import Path
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 import install
 
@@ -20,6 +24,83 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('Route — Free', (self.workspace / 'AGENTS.md').read_text())
         self.assertFalse((self.workspace / '.codex/agents/ultra-qa.toml').exists())
         self.assertEqual(self.run_cli('uninstall', 'workspace'), 0)
+
+    def test_paid_policy_runs_the_installed_selector_from_another_directory(self):
+        self.workspace = self.workspace / "project's work"
+        self.workspace.mkdir()
+        for scope in ('workspace', 'global'):
+            with self.subTest(scope=scope):
+                self.assertEqual(self.run_cli('install', scope), 0)
+                status = self.status(scope)
+                self.assertTrue(status['adaptive_router_ready'])
+                self.assertTrue(status['qa_profile_ready'])
+                self.assertEqual(status['managed_file_drift'], [])
+                policy = (Path(status['base']) / 'AGENTS.md').read_text()
+                command = next(line.strip('`') for line in policy.splitlines() if line.startswith('`python3 '))
+                args = shlex.split(command.replace('CLASS', 'small-edit'))
+                self.assertEqual(args[1], status['selector_path'])
+                output = subprocess.check_output([sys.executable, *args[1:]], cwd=self.temp.name,
+                                                 env={'PATH': os.defpath}, text=True)
+                self.assertIsInstance(json.loads(output), dict)
+                self.assertEqual(self.run_cli('uninstall', scope), 0)
+                self.assertFalse(Path(status['selector_path']).exists())
+
+    def test_status_detects_selector_and_catalog_drift_and_refuses_partial_upgrade(self):
+        self.assertEqual(self.run_cli('install'), 0)
+        status = self.status()
+        selector = Path(status['selector_path'])
+        routes = selector.with_name('routes.json')
+        routes.unlink()
+        selector.write_text('local edits')
+        status = self.status()
+        self.assertEqual(status['managed_file_drift'], sorted(map(str, (selector, routes))))
+        self.assertFalse(status['adaptive_router_ready'])
+        self.assertTrue(status['qa_profile_ready'])
+        self.assertEqual(self.run_cli('install'), 1)
+        self.assertEqual(self.run_cli('uninstall'), 1)
+        self.assertEqual(selector.read_text(), 'local edits')
+
+    def test_upgrade_adds_router_and_free_preserves_unmanaged_evidence(self):
+        prior_skill_files = tuple(path for path in install.SKILL_FILES if path.parts[0] != 'scripts')
+        with mock.patch.object(install, 'SKILL_FILES', prior_skill_files):
+            self.assertEqual(self.run_cli('install'), 0)
+        self.assertFalse(self.status()['adaptive_router_ready'])
+        self.assertEqual(self.run_cli('install'), 0)
+        status = self.status()
+        self.assertTrue(status['adaptive_router_ready'])
+        selector = Path(status['selector_path'])
+        evidence = selector.parent / 'private-evidence'
+        evidence.mkdir()
+        trials = evidence / 'trials.json'
+        trials.write_text('[]')
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
+        status = self.status()
+        self.assertIsNone(status['selector_path'])
+        self.assertFalse(status['adaptive_router_ready'])
+        self.assertFalse(status['qa_profile_ready'])
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertFalse(selector.exists())
+        self.assertEqual(trials.read_text(), '[]')
+
+    def test_partial_router_install_rolls_back_preexisting_files_and_model(self):
+        agent = self.home / 'AGENTS.md'
+        config = self.home / 'config.toml'
+        agent.write_text('keep my instructions\n')
+        config.write_text('model = "my-model"\n')
+        prior = {f: f.read_bytes() for f in (agent, config)}
+        write = install.write
+
+        def fail_config(path, data, mode=None):
+            if path == config.resolve():
+                raise OSError('simulated config write failure')
+            write(path, data, mode)
+
+        with mock.patch.object(install, 'write', side_effect=fail_config):
+            self.assertEqual(self.run_cli('install'), 1)
+        self.assertEqual({f: f.read_bytes() for f in prior}, prior)
+        self.assertFalse(self.status()['installed'])
+        self.assertFalse(any(p.is_file() for p in (self.home / 'skills').rglob('*')))
+        self.assertFalse(any(p.is_file() for p in (self.home / 'agents').rglob('*')))
 
     def test_status_identifies_policy_shadowed_by_later_override(self):
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
@@ -138,6 +219,11 @@ class InstallerTests(unittest.TestCase):
 
     def run_cli(self, command, scope='global', *extra):
         return install.main([command, '--scope', scope, '--codex-home', str(self.home), '--workspace', str(self.workspace), *extra])
+
+    def status(self, scope='global'):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.run_cli('status', scope), 0)
+        return json.loads(out.getvalue())
 
     def test_global_round_trip_and_idempotence(self):
         (self.home / 'AGENTS.md').write_text('user rules\n')

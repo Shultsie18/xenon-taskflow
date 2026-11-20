@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "min_pairs": 3,
+  "min_savings": 0.1,
+  "roles": {
+    "ultra-builder": [
+      "gpt-6-luna",
+      "high"
+    ],
+    "ultra-reviewer": [
+      "gpt-6.2-sol",
+      "medium"
+    ],
+    "ultra-qa": [
+      "gpt-6.2-astra",
+      "high"
+    ]
+  },
+  "routes": {
+    "astra-direct": {
+      "model": "gpt-6.2-astra",
+      "effort": "low",
+      "worker": null,
+      "count": 0,
+      "instruction": "Complete the task directly and verify the result."
+    },
+    "sol-direct": {
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "worker": null,
+      "count": 0,
+      "instruction": "Complete the task directly and verify the result."
+    },
+    "luna-direct": {
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "worker": null,
+      "count": 0,
+      "instruction": "Complete the task directly and verify the result."
+    },
+    "astra-medium": {
+      "model": "gpt-6.2-astra",
+      "effort": "medium",
+      "worker": null,
+      "count": 0,
+      "instruction": "Complete the task directly and verify the result."
+    },
+    "astra-high": {
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "worker": null,
+      "count": 0,
+      "instruction": "Complete the task directly and verify the result."
+    },
+    "astra-one-worker": {
+      "model": "gpt-6.2-astra",
+      "effort": "low",
+      "worker": "ultra-builder",
+      "count": 1,
+      "instruction": "Assign one bounded package to ultra-builder. Specify ownership and acceptance, then integrate and verify its work."
+    },
+    "astra-two-workers": {
+      "model": "gpt-6.2-astra",
+      "effort": "low",
+      "worker": "ultra-builder",
+      "count": 2,
+      "instruction": "Assign two independent packages to separate ultra-builders. Give each exclusive ownership and acceptance criteria. Dispatch both before waiting, integrate and verify."
+    },
+    "astra-sol-review": {
+      "model": "gpt-6.2-astra",
+      "effort": "low",
+      "worker": "ultra-reviewer",
+      "count": 1,
+      "instruction": "Complete implementation, request independent read-only ultra-reviewer review, then repair and recheck material findings."
+    },
+    "astra-astra-qa": {
+      "model": "gpt-6.2-astra",
+      "effort": "low",
+      "worker": "ultra-qa",
+      "count": 1,
+      "instruction": "Complete the work, obtain independent read-only ultra-qa sign-off on the integrated result, repair material findings and recheck. Hold consequential action if sign-off is unavailable."
+    },
+    "sol-astra-qa": {
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "worker": "ultra-qa",
+      "count": 1,
+      "instruction": "Complete the work, obtain independent read-only ultra-qa sign-off on the integrated result, repair material findings and recheck. Hold consequential action if sign-off is unavailable."
+    }
+  },
+  "classes": {
+    "routine-question": {
+      "baseline": "astra-direct",
+      "candidates": [
+        "sol-direct",
+        "luna-direct"
+      ]
+    },
+    "small-edit": {
+      "baseline": "astra-direct",
+      "candidates": [
+        "sol-direct",
+        "luna-direct",
+        "astra-sol-review"
+      ]
+    },
+    "debugging": {
+      "baseline": "astra-direct",
+      "candidates": [
+        "sol-direct",
+        "luna-direct",
+        "astra-medium",
+        "astra-high",
+        "astra-one-worker",
+        "astra-sol-review"
+      ]
+    },
+    "multi-file": {
+      "baseline": "astra-direct",
+      "candidates": [
+        "sol-direct",
+        "luna-direct",
+        "astra-medium",
+        "astra-high",
+        "astra-one-worker",
+        "astra-two-workers",
+        "astra-sol-review"
+      ]
+    },
+    "refactor": {
+      "baseline": "astra-astra-qa",
+      "candidates": [
+        "sol-astra-qa"
+      ]
+    },
+    "reasoning": {
+      "baseline": "astra-direct",
+      "candidates": [
+        "sol-direct",
+        "luna-direct",
+        "astra-medium",
+        "astra-high"
+      ]
+    },
+    "release-critical": {
+      "baseline": "astra-astra-qa",
+      "candidates": [
+        "sol-astra-qa"
+      ]
+    },
+    "qa": {
+      "baseline": "astra-direct",
+      "candidates": [
+        "sol-direct",
+        "luna-direct",
+        "astra-medium",
+        "astra-high",
+        "sol-astra-qa",
+        "astra-astra-qa"
+      ]
+    }
+  }
+}

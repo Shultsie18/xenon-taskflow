@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import sys
 import tempfile
 import tomllib
@@ -23,6 +24,12 @@ MODES = {
     'free': ('gpt-6-luna', 'high', 'AGENTS.free.md'),
     'plus-pro': ('gpt-6.2-astra', 'low', 'AGENTS.md'),
 }
+SKILL_SOURCE = Path('.agents/skills/ultra-optimized')
+SELECTOR = Path('scripts/selector.py')
+ROUTER_FILES = (SELECTOR, Path('scripts/routes.json'), Path('scripts/evidence/trials.json'),
+                Path('scripts/evidence/rates.json'))
+SKILL_FILES = (Path('SKILL.md'), Path('references/evaluation.md'), *ROUTER_FILES)
+PROFILES = ('ultra-builder', 'ultra-qa', 'ultra-reviewer', 'ultra-scout', 'ultra-solver')
 AGENT_LIMITS = ('max_concurrent_threads_per_session', 'max_threads')
 READS: dict[Path, tuple[bytes | None, int | None]] | None = None
 
@@ -233,13 +240,11 @@ def policy_active(base: Path, state: dict) -> bool:
 def source_files(scope: str, skill_dir: Path, base: Path, mode: str) -> dict[Path, bytes]:
     if mode == 'free':
         return {}
-    dest = {}
-    for src in sorted((ROOT / '.agents/skills/ultra-optimized').rglob('*')):
-        if src.is_file():
-            dest[skill_dir / src.relative_to(ROOT / '.agents/skills/ultra-optimized')] = src.read_bytes()
+    dest = {skill_dir / name: (ROOT / SKILL_SOURCE / name).read_bytes() for name in SKILL_FILES}
     agents = base / ('agents' if scope == 'global' else '.codex/agents')
-    for src in sorted((ROOT / '.codex/agents').glob('ultra-*.toml')):
-        dest[agents / src.name] = src.read_bytes()
+    for role in PROFILES:
+        profile = f'{role}.toml'
+        dest[agents / profile] = (ROOT / '.codex/agents' / profile).read_bytes()
     return dest
 
 
@@ -286,10 +291,12 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
     agent_path = base / ('AGENTS.override.md' if (base / 'AGENTS.override.md').exists() else 'AGENTS.md')
     changes: dict[Path, bytes | None] = {}
     files = {}
+    checkout_files = {}
     sources = source_files(scope, skill_dir, base, mode)
     for path, data in sources.items():
         current = read(path)
-        if scope == 'workspace' and base.resolve() == ROOT and (path.is_relative_to(ROOT / '.agents/skills/ultra-optimized') or path.is_relative_to(ROOT / '.codex/agents')):
+        if scope == 'workspace' and base == ROOT:
+            checkout_files[str(path)] = digest(data)
             continue
         prior = (old_state or {}).get('files', {}).get(str(path))
         if prior:
@@ -327,6 +334,8 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
         old_agent = read(agent_path)
     policy_path = ROOT / 'payload' / policy
     block = policy_path.read_text()
+    if mode == 'plus-pro':
+        block = block.replace(str(SKILL_SOURCE / SELECTOR), shlex.quote(str(skill_dir / SELECTOR)))
     if agent_path.resolve() == policy_path.resolve():
         raise ValueError('AGENTS source collision')
     changes[agent_path], suffix = agent_add(old_agent, block.encode())
@@ -356,9 +365,44 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
         'host_agent_limit': host_agent_limit, 'agent_limit_entries': limit_entries,
         'agent': str(agent_path), 'suffix': suffix, 'config': str(config_path),
         'config_entries': entries, 'files': files, 'retired_modes': retired_modes,
+        'checkout_files': checkout_files,
     }
     changes[state_path] = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode()
     return state, changes, state_path
+
+
+def installation_status(scope: str, home: Path, workspace: Path) -> dict:
+    base, state_path, config_path, skill_dir = targets(scope, home, workspace)
+    raw = read(state_path)
+    state = json.loads(raw) if raw else {}
+    if state:
+        validate_state(state, scope, base, config_path, skill_dir)
+    expected = {name: item['installed'] for name, item in state.get('files', {}).items()}
+    # Checkout-owned sources are observed for self-installs but never removed.
+    if scope == 'workspace' and state.get('checkout_files'):
+        known = {skill_dir / filename for filename in SKILL_FILES}
+        known.update(base / '.codex/agents' / f'{role}.toml' for role in PROFILES)
+        for path in known:
+            if str(path) in state['checkout_files']:
+                expected[str(path)] = state['checkout_files'][str(path)]
+    drift = []
+    for name, installed in expected.items():
+        data = read(Path(name))
+        if data is None or digest(data) != installed:
+            drift.append(name)
+    mode = state.get('mode', 'plus-pro') if state else None
+    intact = expected.keys() - set(drift)
+    selector = skill_dir / SELECTOR
+    qa = config_path.parent / 'agents/ultra-qa.toml'
+    return {
+        'installed': bool(state), 'version': state.get('version'), 'mode': mode, 'scope': scope,
+        'policy_active_at_scope': policy_active(base, state) if state else False,
+        'adaptive_router_ready': mode == 'plus-pro' and
+            {str(skill_dir / path) for path in ROUTER_FILES} <= intact,
+        'selector_path': str(selector) if mode == 'plus-pro' and str(selector) in expected else None,
+        'qa_profile_ready': mode == 'plus-pro' and str(qa) in intact,
+        'managed_file_drift': sorted(drift), 'base': str(base),
+    }
 
 
 def plan_uninstall(scope: str, home: Path, workspace: Path) -> tuple[dict, dict[Path, bytes | None], Path]:
@@ -456,15 +500,7 @@ def main(argv: list[str] | None = None) -> int:
     home, workspace = args.codex_home.expanduser().resolve(), args.workspace.expanduser().resolve()
     try:
         if args.command == 'status':
-            base, state_path, config_path, skill_dir = targets(args.scope, home, workspace)
-            raw = read(state_path)
-            state = json.loads(raw) if raw else None
-            if state:
-                validate_state(state, args.scope, base, config_path, skill_dir)
-            print(json.dumps({'installed': bool(state), 'version': state.get('version') if state else None,
-                              'mode': state.get('mode', 'plus-pro') if state else None, 'scope': args.scope,
-                              'policy_active_at_scope': policy_active(base, state) if state else False,
-                              'base': str(base)}, indent=2))
+            print(json.dumps(installation_status(args.scope, home, workspace), indent=2))
         else:
             global READS
             _, state_path, _, _ = targets(args.scope, home, workspace)

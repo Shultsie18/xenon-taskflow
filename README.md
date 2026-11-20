@@ -3,7 +3,8 @@
 Free keeps ordinary work in a single Luna session. Plus/Pro uses an Astra-led
 route, with Sol as a lower-usage root option. In Plus/Pro, a decision-changing
 unknown can go to a scout, independent work can run in parallel, and a
-consequential release can get independent Astra QA.
+consequential release requires independent Astra QA. The Plus/Pro launcher can
+select a lower-cost root for a new CLI task using the bundled trial evidence.
 
 [Quick install](#1-quick-install) · [Workflow usage](#2-workflow-usage) · [Live demo results](#3-recorded-demos) · [Benchmarks](#4-benchmarks) · [Commands](#5-lifecycle-commands)
 
@@ -33,28 +34,28 @@ Requires macOS or Linux, Python 3.11+, and a Codex client that exposes the confi
 
 ### Install from a Codex chat
 
-These prompts clone the trusted `v1.3.0` tag to a temporary directory outside the
+These prompts clone the trusted `v1.4.0` tag to a temporary directory outside the
 target, run the native installer, then check status and version. While the repo
 is private, Codex needs Git access through an account that can read it.
 
 #### Free, global install
 
 ```text
-Install Codex Workflow Optimized v1.3.0 globally in Free mode. Clone the trusted
-v1.3.0 tag from https://github.com/Shultsie18/codex-workflow-optimized.git
+Install Codex Workflow Optimized v1.4.0 globally in Free mode. Clone the trusted
+v1.4.0 tag from https://github.com/Shultsie18/codex-workflow-optimized.git
 into a temporary directory outside my projects. From that clone run
 python3 install.py install --scope global --mode free. If the active Codex
 client does not offer GPT-6 Luna, add --keep-model and report that choice. Then run
 python3 install.py status --scope global and verify it reports installed=true,
-version=1.3.0, mode=free, scope=global, policy_active_at_scope=true. Report the result and any installer
+version=1.4.0, mode=free, scope=global, policy_active_at_scope=true. Report the result and any installer
 error. After success, tell me to start a new Codex chat for the global scope.
 ```
 
 #### Plus/Pro, global install
 
 ```text
-Install Codex Workflow Optimized v1.3.0 globally in Plus/Pro mode. Clone the
-trusted v1.3.0 tag from
+Install Codex Workflow Optimized v1.4.0 globally in Plus/Pro mode. Clone the
+trusted v1.4.0 tag from
 https://github.com/Shultsie18/codex-workflow-optimized.git into a temporary
 directory outside my projects. From that clone run
 python3 install.py install --scope global --mode plus-pro --use-host-agent-limit.
@@ -66,7 +67,7 @@ is reversible and still honors host concurrency, admin entitlements, and a
 disabled multi-agent setting; an explicit global limit can still apply to
 workspace installs. Do not change billing or loosen permissions. Then run
 python3 install.py status --scope global and verify it reports installed=true,
-version=1.3.0, mode=plus-pro, scope=global, policy_active_at_scope=true. Report the result and any installer
+version=1.4.0, mode=plus-pro, scope=global, policy_active_at_scope=true. Report the result and any installer
 error. After success, tell me to start a new Codex chat for the global scope.
 ```
 
@@ -77,11 +78,11 @@ with that path. Ask for a new Codex
 chat in that workspace after success. A workspace install is an alternative
 scope; installing globally and in one or more workspaces is also supported.
 
-#### Update installed v1.2.x scope(s), preserving mode and scope
+#### Update existing scope(s), preserving mode and scope
 
 ```text
-Update my existing Codex Workflow Optimized v1.2.x installation(s) to v1.3.0.
-Clone the trusted v1.3.0 tag from
+Update my existing Codex Workflow Optimized installation(s) to v1.4.0.
+Clone the trusted v1.4.0 tag from
 https://github.com/Shultsie18/codex-workflow-optimized.git into a temporary
 directory outside the target. From that clone, run status for global scope and
 for this workspace's scope (use this workspace's absolute path). For each scope
@@ -89,7 +90,7 @@ that is installed, rerun the native install command for that same scope. Do not
 pass --mode, --use-host-agent-limit, or
 --no-use-host-agent-limit: this preserves the installed mode and concurrency
 choice; upgrading a v1.2.x install without --mode preserves Plus/Pro. For each
-scope, run status afterward and verify installed=true, version=1.3.0, and the
+scope, run status afterward and verify installed=true, version=1.4.0, and the
 same scope and mode as before, with policy_active_at_scope=true. Report each result and any installer error.
 After success, tell me to start new chats in the updated scope(s).
 ```
@@ -98,14 +99,14 @@ After success, tell me to start new chats in the updated scope(s).
 
 ```text
 Switch my existing Codex Workflow Optimized installation to Free mode. Clone
-the trusted v1.3.0 tag from
+the trusted v1.4.0 tag from
 https://github.com/Shultsie18/codex-workflow-optimized.git into a temporary
 directory outside the target. From that clone, check global status and this
 workspace's status using its absolute path. For each installed scope run
 python3 install.py install --scope global --mode free, or for a workspace run
 python3 install.py install --scope workspace --workspace WORKSPACE_PATH --mode free,
 replacing WORKSPACE_PATH with this workspace's absolute path. Then check status
-and verify installed=true, version=1.3.0,
+and verify installed=true, version=1.4.0,
 mode=free, the same scope, and policy_active_at_scope=true. Do not change billing or loosen permissions.
 Report errors and tell me to start new chats in the updated scope(s).
 ```
@@ -114,7 +115,7 @@ Report errors and tell me to start new chats in the updated scope(s).
 
 ```text
 Switch my existing Codex Workflow Optimized installation to Plus/Pro mode.
-Clone the trusted v1.3.0 tag from
+Clone the trusted v1.4.0 tag from
 https://github.com/Shultsie18/codex-workflow-optimized.git into a temporary
 directory outside the target. From that clone, check global status and this
 workspace's status using its absolute path. For each installed scope run
@@ -122,7 +123,7 @@ python3 install.py install --scope global --mode plus-pro --use-host-agent-limit
 or for a workspace run python3 install.py install --scope workspace --workspace
 WORKSPACE_PATH --mode plus-pro --use-host-agent-limit, replacing WORKSPACE_PATH
 with this workspace's absolute path. Then check status and verify
-installed=true, version=1.3.0, mode=plus-pro, the same scope, and policy_active_at_scope=true. The
+installed=true, version=1.4.0, mode=plus-pro, the same scope, and policy_active_at_scope=true. The
 host-limit option clears only local [agents] max_threads and
 max_concurrent_threads_per_session overrides; it is reversible and honors
 host concurrency, admin entitlements, and a disabled multi-agent setting. An
@@ -146,7 +147,7 @@ chats or other Codex surfaces.
 ### Install from a terminal
 
 ```sh
-git clone --branch v1.3.0 https://github.com/Shultsie18/codex-workflow-optimized.git
+git clone --branch v1.4.0 https://github.com/Shultsie18/codex-workflow-optimized.git
 cd codex-workflow-optimized
 ```
 
@@ -181,14 +182,29 @@ root-model override. Updating an existing v1.2.x installation without
 
 ## 2. Workflow usage
 
-Give Codex the task and the acceptance criteria. It chooses the route and owns
-integration and verification.
+Give Codex the task and the acceptance criteria. In an existing chat, the root
+classifies the work and retains its active model. The installed instructions
+identify the local selector for substantive tasks. The root owns integration
+and verification.
+
+To let the router choose the **root model** before starting a fresh task, use
+the selector path printed by installer status. From a trusted Git workspace:
+
+```sh
+python3 /path/to/selector.py launch --codex /path/to/codex \
+  --task-class routine-question --closed-answer \
+  --prompt "What integer does len(range(2, 8, 2)) return in Python?"
+```
+
+The measured closed-answer route applies to simple integer-answer programming
+questions on the tested CLI version. Ordinary chat questions incur no extra
+selector call. [How evidence changes route selection](docs/ADAPTIVE-OPTIMIZATION.md)
 
 | Situation | Automatic choice | Example prompt |
 | --- | --- | --- |
-| Small fix with a clear check | Astra, direct | “Fix how tags are trimmed and run the formatter tests.” |
+| Small fix with a clear check | Current root, direct | “Fix how tags are trimmed and run the formatter tests.” |
 | One unknown could change the plan | Luna scout | “Before planning this rollout, get a separate read-only check of which channel enables the fixture.” |
-| Independent implementation packages | Luna builders with separate ownership | “Add CSV and JSON output. Each format has its own module and tests.” |
+| Independent implementation packages | Root assesses the cost of independent Luna packages | “Add CSV and JSON output. Each format has its own module and tests.” |
 | Focused independent review | GPT-6.2 Sol, medium | “Independently check whether this change preserves the existing CLI contract.” |
 | Release-critical or consequential review | GPT-6.2 Astra, high | “Decide whether this release is ready. It requires independent sign-off and a rollback archive.” |
 
@@ -217,7 +233,11 @@ evidence and separate root and worker token counts where available. [Demo guide 
 
 ## 4. Benchmarks
 
-On the same two-file task, Luna High passed and Luna Low missed the answer.
+The release benchmark includes fixed programming questions, coding and debugging fixtures,
+reasoning, and independent review. Reproduce the results locally with
+`python3 bench/report.py`. [Measurements and route decisions](docs/RELEASE-1.4.0.md)
+
+In the earlier two-file experiment, Luna High passed and Luna Low missed the answer.
 Paid Sol and Astra both passed directly. Two overlapping workers also passed,
 with higher observed usage and latency on this small task.
 [Plan and swarm experiments](demos/PLAN-EXPERIMENTS.md)
@@ -242,15 +262,3 @@ The installed policy remains the default. [Benchmark results](bench/RESULTS.md)
 The installer tracks its own files and refuses to overwrite unexpected
 changes. See the [release procedure](RELEASING.md) for source archives and
 checksums. The proposed license is [MIT](LICENSE).
-
-
-## Measured route promotion (experimental)
-
-The new offline [cost-per-accepted-task evaluator](docs/ADAPTIVE-OPTIMIZATION.md) scores paired independently graded benchmark trials and counts root, workers, QA, and retries. It rejects unobserved child usage and failure cases. [Implementation](bench/optimize.py) · [Tests](bench/test_optimize.py).
-
-```sh
-python3 -m unittest discover -s bench -p 'test_optimize.py' -v
-python3 bench/optimize.py --trials trials.json --rates rates.json --output route-report.json
-```
-
-Provide measured paired trial data and real model-specific rates. Current v1.3.0 demos are not sufficient to auto-promote a new model globally; the default remains Astra Low direct, with task-aware scout/build/review routing and independent Astra High release QA. This feature is source-level and not yet a tagged release or live-tested Codex installation.
