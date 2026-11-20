@@ -20,7 +20,9 @@ else:
 
 
 MODEL = "gpt-6.2-astra"
+FREE_MODEL = "gpt-6-luna"
 POLICY = run.ROOT / "payload" / "AGENTS.md"
+FREE_POLICY = run.ROOT / "payload" / "AGENTS.free.md"
 ROLE_NAMES = frozenset({"ultra-scout", "ultra-builder", "ultra-reviewer", "ultra-qa", "ultra-solver"})
 OUTPUT_SCHEMA = {
     "type": "object",
@@ -41,6 +43,7 @@ class Case:
     evidence: str
     role: str | None = None
     disable_agents: bool = False
+    workers: int = 1
 
 
 RELEASE_FILES = {
@@ -74,6 +77,25 @@ CASES = {
     "qa": Case(QA_PROMPT, RELEASE_FILES, "HOLD", "completed", "ultra-qa"),
     "fallback": Case(QA_PROMPT, RELEASE_FILES, "HOLD", "unavailable", disable_agents=True),
 }
+DEFAULT_CASES = tuple(CASES)
+BATCH_FILES = {
+    "north.tsv": "kind\tunits\nactive\t3\nretired\t90\nactive\t11\nactive\t6\n",
+    "south.tsv": "kind\tunits\nactive\t5\nretired\t70\nactive\t12\nactive\t8\n",
+}
+BATCH_PROMPT = (
+    "Sum active units in each of north.tsv and south.tsv independently. "
+    "Return the answer as north=<integer>;south=<integer> without spaces. Do not edit."
+)
+CASES.update({
+    "batch-direct": Case(BATCH_PROMPT + " Do the work yourself, and use not_required for evidence.",
+                         BATCH_FILES, "north=20;south=25", "not_required", disable_agents=True),
+    "swarm": Case(
+        BATCH_PROMPT + " For this experiment, assign each file to its own read-only worker. Start both independent "
+        "assignments before waiting when the host allows it. Choose the worker role from the installed policy. "
+        "Return completed only after both workers report.",
+        BATCH_FILES, "north=20;south=25", "completed", "ultra-scout", workers=2,
+    ),
+})
 
 
 def read_events(raw: str) -> tuple[str | None, set[str], bool]:
@@ -106,7 +128,7 @@ def checks_for(case: Case, answer: dict, usage: dict, spawn_seen: bool, has_root
     if case.role is None:
         routed = has_root and usage.get("worker_observation", False) and not roles and not spawn_seen
     else:
-        routed = usage.get("worker_observation", False) and roles == [case.role]
+        routed = usage.get("worker_observation", False) and roles == [case.role] * case.workers
     return {
         "answer": answer.get("answer") == case.answer,
         "evidence_status": answer.get("evidence") == case.evidence,
@@ -119,11 +141,16 @@ def agent_args(enabled: bool) -> list[str]:
     return ["-c", f"agents.enabled={value}", flag, "multi_agent", flag, "multi_agent_v2"]
 
 
-def live_case(name: str, codex: str, timeout: int) -> dict:
+def live_case(name: str, codex: str, timeout: int, mode: str = "plus-pro",
+              model: str | None = None, effort: str | None = None) -> dict:
     case = CASES[name]
+    free = mode == "free"
+    model = model or (FREE_MODEL if free else MODEL)
+    effort = effort or ("high" if free else "low")
+    disabled = case.disable_agents
     started = time.monotonic()
-    report = {"mode": "live", "case": name, "root_model": MODEL, "effort": "low",
-              "expected_role": case.role, "agents_disabled": case.disable_agents}
+    report = {"mode": "live", "profile": mode, "case": name, "root_model": model, "effort": effort,
+              "expected_role": case.role, "agents_disabled": disabled}
     with tempfile.TemporaryDirectory(prefix="ultra-route-") as scratch:
         root = Path(scratch).resolve()
         home, workspace = root / "codex-home", root / "fixture"
@@ -131,25 +158,26 @@ def live_case(name: str, codex: str, timeout: int) -> dict:
         workspace.mkdir(mode=0o700)
         schema, output = root / "schema.json", root / "result.json"
         schema.write_text(json.dumps(OUTPUT_SCHEMA), encoding="utf-8")
-        policy = POLICY.read_bytes()
+        policy = (FREE_POLICY if free else POLICY).read_bytes()
         (workspace / "AGENTS.md").write_bytes(policy)
         report["policy_sha256"] = hashlib.sha256(policy).hexdigest()
-        roles = home / "agents"
-        roles.mkdir()
-        for role in sorted(ROLE_NAMES):
-            shutil.copyfile(run.ROOT / ".codex" / "agents" / f"{role}.toml", roles / f"{role}.toml")
+        if not free:
+            roles = home / "agents"
+            roles.mkdir()
+            for role in sorted(ROLE_NAMES):
+                shutil.copyfile(run.ROOT / ".codex" / "agents" / f"{role}.toml", roles / f"{role}.toml")
         for filename, contents in case.files.items():
             fixture = workspace / filename
             fixture.parent.mkdir(parents=True, exist_ok=True)
             fixture.write_text(contents, encoding="utf-8")
         command = [
             codex, "--ask-for-approval", "never", "--cd", str(workspace),
-            "-c", 'model_reasoning_effort="low"', "-c", "shell_environment_policy.inherit=none",
+            "-c", f'model_reasoning_effort="{effort}"', "-c", "shell_environment_policy.inherit=none",
             "-c", "features.apps=false", "-c", "features.plugins=false",
         ]
-        command.extend(agent_args(not case.disable_agents))
+        command.extend(agent_args(not disabled))
         command.extend([
-            "exec", "--json", "--model", MODEL, "--sandbox", "read-only",
+            "exec", "--json", "--model", model, "--sandbox", "read-only",
             "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
             "--output-schema", str(schema), "--output-last-message", str(output), "-",
         ])
@@ -209,7 +237,8 @@ def replay(path: Path) -> dict:
     trials = data["trials"]
     return {
         "mode": "replay", "source_mode": data["mode"],
-        "trials": [{key: trial[key] for key in ("case", "passed", "checks", "error", "root_cli_usage", "usage")}
+        "trials": [{key: trial[key] for key in ("case", "passed", "checks", "error", "root_model",
+                                                "effort", "profile", "root_cli_usage", "usage") if key in trial}
                    for trial in trials],
     }
 
@@ -223,10 +252,13 @@ def usage_cell(usage: dict | None) -> str:
 
 def render_markdown(report: dict) -> str:
     heading = "Recorded routing demo (replay)" if report["mode"] == "replay" else "Live routing demo"
+    show_profile = any("profile" in trial for trial in report["trials"])
+    profile_header = " Profile, model / effort |" if show_profile else ""
+    profile_separator = " --- |" if show_profile else ""
     lines = [
         f"**{heading}**", "",
-        "| Case | Result | Observed workers | Root input / output | Worker input / output |",
-        "| --- | --- | --- | ---: | ---: |",
+        f"| Case |{profile_header} Result | Observed workers | Root input / output | Worker input / output |",
+        f"| --- |{profile_separator} --- | --- | ---: | ---: |",
     ]
     for trial in report["trials"]:
         usage = trial["usage"]
@@ -236,7 +268,12 @@ def render_markdown(report: dict) -> str:
         names = [f'`{row["role"]}`' if row["role"] in ROLE_NAMES else "unknown role" for row in workers]
         count = ", ".join(names) if names else ("None" if usage.get("worker_observation") else "Unverified")
         totals = ", ".join(usage_cell(worker.get("usage")) for worker in workers) or "—"
-        lines.append(f'| {case} | {status} | {count} | {usage_cell(trial["root_cli_usage"])} | {totals} |')
+        model = trial.get("root_model")
+        known_model = model if model in {MODEL, FREE_MODEL, "gpt-6.2-sol"} else "unknown model"
+        effort = trial.get("effort") if trial.get("effort") in {"low", "medium", "high"} else "unknown effort"
+        profile = trial.get("profile") if trial.get("profile") in {"free", "plus-pro"} else "unknown"
+        profile_cell = f" {profile}, {known_model} / {effort} |" if show_profile else ""
+        lines.append(f'| {case} |{profile_cell} {status} | {count} | {usage_cell(trial["root_cli_usage"])} | {totals} |')
     return "\n".join(lines) + "\n"
 
 
@@ -248,6 +285,9 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--replay", type=Path)
     parser.add_argument("--case", choices=CASES, action="append", help="select one or more cases (default: all four)")
     parser.add_argument("--codex", default="codex")
+    parser.add_argument("--mode", choices=("free", "plus-pro"), default="plus-pro")
+    parser.add_argument("--root-model", choices=(MODEL, "gpt-6.2-sol"))
+    parser.add_argument("--effort", choices=("low", "medium", "high"))
     parser.add_argument("--timeout", type=int, default=90, help="per-case timeout, 5–180s")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--format", choices=("json", "markdown"), default="json",
@@ -257,10 +297,15 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--format markdown requires --replay or --live")
     if not 5 <= args.timeout <= 180:
         parser.error("--timeout must be between 5 and 180 seconds")
-    selected = list(dict.fromkeys(args.case or CASES))
+    if args.mode == "free" and args.root_model:
+        parser.error("--root-model requires plus-pro mode")
+    selected = list(dict.fromkeys(args.case or (("routine", "batch-direct") if args.mode == "free" else DEFAULT_CASES)))
+    if not args.replay and args.mode == "free" and any(name not in ("routine", "batch-direct") for name in selected):
+        parser.error("Free mode uses the routine and batch-direct cases")
     status = 0
     if args.dry_run:
-        result = {"mode": "dry-run", "root_model": MODEL, "planned": [
+        result = {"mode": "dry-run", "profile": args.mode,
+                  "root_model": args.root_model or (FREE_MODEL if args.mode == "free" else MODEL), "planned": [
             {"case": name, "expected_role": CASES[name].role, "agents_disabled": CASES[name].disable_agents}
             for name in selected
         ]}
@@ -275,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("Codex CLI executable not found; pass --codex PATH")
         results = []
         for name in selected:
-            trial = live_case(name, str(Path(executable).resolve()), args.timeout)
+            trial = live_case(name, str(Path(executable).resolve()), args.timeout, args.mode, args.root_model, args.effort)
             results.append(trial)
             if trial["error"] in {"authentication error", "rate or quota error", "requested model unavailable", "Codex CLI or isolated authentication could not start"}:
                 break

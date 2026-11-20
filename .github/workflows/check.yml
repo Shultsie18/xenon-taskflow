@@ -39,3 +39,6 @@ jobs:
 
       - name: Replay the recorded routing demo
         run: python bench/routing.py --replay demos/results.json --format markdown
+
+      - name: Replay the recorded plan comparisons
+        run: python bench/routing.py --replay demos/plan-results.json --format markdown

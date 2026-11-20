@@ -1,5 +1,8 @@
 # Automatic routing demos
 
+For the Free and Plus/Pro comparison, observed worker overlap, and the
+verified fallback repeat, see [Plan and swarm experiments](PLAN-EXPERIMENTS.md).
+
 Start with a plan and replay the observed results. Both commands run locally
 without contacting a model.
 

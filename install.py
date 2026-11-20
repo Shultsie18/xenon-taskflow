@@ -19,9 +19,11 @@ import tomllib
 ROOT = Path(__file__).resolve().parent
 BEGIN = '<!-- ultra-optimized-install:start -->'
 END = '<!-- ultra-optimized-install:end -->'
-MODEL = 'gpt-6.2-astra'
-EFFORT = 'low'
-KEYS = {'model': MODEL, 'model_reasoning_effort': EFFORT}
+MODES = {
+    'free': ('gpt-6-luna', 'high', 'AGENTS.free.md'),
+    'plus-pro': ('gpt-6.2-astra', 'low', 'AGENTS.md'),
+}
+AGENT_LIMITS = ('max_concurrent_threads_per_session', 'max_threads')
 READS: dict[Path, tuple[bytes | None, int | None]] | None = None
 
 
@@ -83,8 +85,8 @@ def agent_remove(current: bytes, suffix: str) -> bytes | None:
     return text.encode() if text else None
 
 
-def config_edit(old: bytes | None, keep_model: bool) -> tuple[bytes | None, dict]:
-    if keep_model:
+def config_edit(old: bytes | None, settings: dict[str, str]) -> tuple[bytes | None, dict]:
+    if not settings:
         return old, {}
     text = (old or b'').decode('utf-8')
     if text and not text.endswith('\n'):
@@ -93,7 +95,7 @@ def config_edit(old: bytes | None, keep_model: bool) -> tuple[bytes | None, dict
     lines = text.splitlines(keepends=True)
     root_end = next((i for i, line in enumerate(lines) if re.match(r'^\s*\[', line)), len(lines))
     entries = {}
-    for key, value in KEYS.items():
+    for key, value in settings.items():
         matches = [i for i, line in enumerate(lines[:root_end]) if re.match(r'^\s*' + key + r'\s*=', line)]
         if len(matches) > 1:
             raise ValueError(f'duplicate root TOML key: {key}')
@@ -109,9 +111,7 @@ def config_edit(old: bytes | None, keep_model: bool) -> tuple[bytes | None, dict
             root_end += 1
     result = ''.join(lines)
     parsed = tomllib.loads(result)
-    if any(parsed.get(key) != value for key, value in KEYS.items()):
-        raise ValueError('generated model settings failed TOML validation')
-    if {k: v for k, v in parsed.items() if k not in KEYS} != {k: v for k, v in original_values.items() if k not in KEYS}:
+    if parsed != original_values | settings:
         raise ValueError('unrelated TOML values changed')
     return result.encode(), entries
 
@@ -119,11 +119,14 @@ def config_edit(old: bytes | None, keep_model: bool) -> tuple[bytes | None, dict
 def config_remove(current: bytes | None, entries: dict, retain_edited_keys: bool = False) -> bytes | None:
     if not entries:
         return current
-    lines = (current or b'').decode('utf-8').splitlines(keepends=True)
+    text = (current or b'').decode('utf-8')
+    expected = tomllib.loads(text)
+    lines = text.splitlines(keepends=True)
     root_end = next((i for i, line in enumerate(lines) if re.match(r'^\s*\[', line)), len(lines))
     for key, item in entries.items():
         matches = [i for i, line in enumerate(lines[:root_end]) if re.match(r'^\s*' + key + r'\s*=', line)]
-        if len(matches) != 1 or lines[matches[0]] != item['new']:
+        managed = tomllib.loads(item['new'])
+        if len(matches) != 1 or lines[matches[0]] != item['new'] or expected.get(key) != managed[key]:
             if retain_edited_keys:
                 continue
             raise ValueError(f'config managed key drift: {key}')
@@ -131,10 +134,84 @@ def config_remove(current: bytes | None, entries: dict, retain_edited_keys: bool
         if item['old'] is None:
             del lines[i]
             root_end -= 1
+            del expected[key]
         else:
             lines[i] = item['old']
-    result = ''.join(lines).encode()
-    return result
+            expected[key] = tomllib.loads(item['old'])[key]
+    result = ''.join(lines)
+    if tomllib.loads(result) != expected:
+        raise ValueError('restoring model settings would change unrelated TOML values')
+    return result.encode()
+
+
+def unchanged_model_entries(current: bytes | None, entries: dict) -> dict:
+    text = (current or b'').decode('utf-8')
+    parsed = tomllib.loads(text)
+    lines = text.splitlines(keepends=True)
+    root_end = next((i for i, line in enumerate(lines) if re.match(r'^\s*\[', line)), len(lines))
+    return {key: entry for key, entry in entries.items()
+            if entry['new'] in lines[:root_end] and parsed.get(key) == tomllib.loads(entry['new'])[key]}
+
+
+def agent_limit_marker(key: str) -> str:
+    return f'# ultra-optimized: defer agents.{key} to host\n'
+
+
+def edit_agent_limits(config: bytes | None) -> tuple[bytes | None, dict[str, str]]:
+    text = (config or b'').decode('utf-8')
+    expected = tomllib.loads(text)
+    agents = expected.get('agents', {})
+    limits = set(AGENT_LIMITS) & agents.keys() if isinstance(agents, dict) else set()
+    if not limits:
+        return config, {}
+    lines = text.splitlines(keepends=True)
+    section = None
+    old = {}
+    for index, line in enumerate(lines):
+        header = re.match(r'^\s*\[([^\]]+)\]\s*(?:#.*)?$', line.rstrip('\r\n'))
+        if line.lstrip().startswith('['):
+            section = header[1].strip() if header else None
+        if section != 'agents':
+            continue
+        match = re.match(r'^\s*(\w+)\s*=\s*\d[\d_]*\s*(?:#.*)?$', line.rstrip('\r\n'))
+        if match and match[1] in limits:
+            key = match[1]
+            marker = agent_limit_marker(key)
+            if marker in lines:
+                raise ValueError(f'untracked agent limit marker: {key}')
+            old[key] = line
+            lines[index] = marker
+    if old.keys() != limits:
+        raise ValueError('agent limits must be plain integer assignments inside [agents]')
+    for key in limits:
+        del agents[key]
+    result = ''.join(lines)
+    if tomllib.loads(result) != expected:
+        raise ValueError('clearing agent limits would change unrelated TOML values')
+    return result.encode(), old
+
+
+def restore_agent_limits(config: bytes | None, entries: dict[str, str]) -> bytes | None:
+    if not entries:
+        return config
+    text = (config or b'').decode('utf-8')
+    expected = tomllib.loads(text)
+    agents = expected.get('agents')
+    if not isinstance(agents, dict):
+        raise ValueError('managed [agents] table drift')
+    lines = text.splitlines(keepends=True)
+    for key, old in entries.items():
+        if key not in AGENT_LIMITS or key in agents or lines.count(agent_limit_marker(key)) != 1:
+            raise ValueError(f'managed agent limit drift: {key}')
+        value = tomllib.loads(old)
+        if value.keys() != {key} or type(value[key]) is not int:
+            raise ValueError(f'invalid saved agent limit: {key}')
+        agents[key] = value[key]
+        lines[lines.index(agent_limit_marker(key))] = old
+    result = ''.join(lines)
+    if tomllib.loads(result) != expected:
+        raise ValueError('restoring agent limits would change unrelated TOML values')
+    return result.encode()
 
 
 def targets(scope: str, home: Path, workspace: Path) -> tuple[Path, Path, Path, Path]:
@@ -143,7 +220,19 @@ def targets(scope: str, home: Path, workspace: Path) -> tuple[Path, Path, Path, 
     return workspace, workspace / '.codex/.ultra-optimized-install.json', workspace / '.codex/config.toml', workspace / '.agents/skills/ultra-optimized'
 
 
-def source_files(scope: str, skill_dir: Path, base: Path) -> dict[Path, bytes]:
+def policy_active(base: Path, state: dict) -> bool:
+    """Check the managed block at this scope with Codex's file precedence."""
+    for name in ('AGENTS.override.md', 'AGENTS.md'):
+        path = base / name
+        data = read(path)
+        if data and data.strip():
+            return str(path) == state['agent'] and data.count(state['suffix'].encode()) == 1
+    return False
+
+
+def source_files(scope: str, skill_dir: Path, base: Path, mode: str) -> dict[Path, bytes]:
+    if mode == 'free':
+        return {}
     dest = {}
     for src in sorted((ROOT / '.agents/skills/ultra-optimized').rglob('*')):
         if src.is_file():
@@ -173,18 +262,32 @@ def validate_state(state: dict, scope: str, base: Path, config_path: Path, skill
             raise ValueError('invalid state managed file path')
 
 
-def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, reset_model: bool = False) -> tuple[dict, dict[Path, bytes | None], Path]:
+def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, reset_model: bool = False,
+                 mode: str | None = None, host_agent_limit: bool | None = None,
+                 root_model: str | None = None) -> tuple[dict, dict[Path, bytes | None], Path]:
     base, state_path, config_path, skill_dir = targets(scope, home, workspace)
     state_bytes = read(state_path)
-    old_state = json.loads(state_bytes) if state_bytes else None
+    old_state = json.loads(state_bytes) if state_bytes else {}
     if old_state:
         validate_state(old_state, scope, base, config_path, skill_dir)
+    previous_mode = old_state.get('mode', 'plus-pro')
+    mode = mode or previous_mode
+    if root_model and mode != 'plus-pro':
+        raise ValueError('--root-model is only available in plus-pro mode')
+    if host_agent_limit is None:
+        host_agent_limit = old_state.get('host_agent_limit', False) if mode == previous_mode else False
+    if host_agent_limit and mode != 'plus-pro':
+        raise ValueError('--use-host-agent-limit requires plus-pro mode')
+    default_model, effort, policy = MODES[mode]
+    if root_model is None and not reset_model and mode == previous_mode:
+        root_model = old_state.get('root_model')
+    if not reset_model and mode == previous_mode and old_state and not root_model:
+        keep_model = keep_model or old_state.get('keep_model', not old_state['config_entries'])
     agent_path = base / ('AGENTS.override.md' if (base / 'AGENTS.override.md').exists() else 'AGENTS.md')
-    if old_state:
-        agent_path = Path(old_state['agent'])
     changes: dict[Path, bytes | None] = {}
     files = {}
-    for path, data in source_files(scope, skill_dir, base).items():
+    sources = source_files(scope, skill_dir, base, mode)
+    for path, data in sources.items():
         current = read(path)
         if scope == 'workspace' and base.resolve() == ROOT and (path.is_relative_to(ROOT / '.agents/skills/ultra-optimized') or path.is_relative_to(ROOT / '.codex/agents')):
             continue
@@ -201,7 +304,7 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
             original = None
         files[str(path)] = {'original': original, 'original_mode': prior.get('original_mode') if prior else (stat.S_IMODE(path.stat().st_mode) if current is not None else None), 'installed': digest(data)}
         changes[path] = data
-    current_names = {str(path) for path in source_files(scope, skill_dir, base)}
+    current_names = set(map(str, sources))
     retired_modes = {}
     for name, item in (old_state or {}).get('files', {}).items():
         if name not in current_names:
@@ -211,20 +314,49 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
                 raise ValueError(f'managed file drift: {path}')
             changes[path] = decoded(item['original'])
             retired_modes[name] = item.get('original_mode')
-    old_agent = read(agent_path)
+    agent_existed = read(agent_path) is not None
     if old_state:
-        old_agent = agent_remove(old_agent or b'', old_state['suffix'])
-    block = (ROOT / 'payload/AGENTS.md').read_text()
-    if agent_path.resolve() == (ROOT / 'payload/AGENTS.md').resolve():
+        previous_agent = Path(old_state['agent'])
+        old_agent = agent_remove(read(previous_agent) or b'', old_state['suffix'])
+        if previous_agent != agent_path:
+            changes[previous_agent] = old_agent if old_agent is not None or not old_state.get('agent_existed') else b''
+            old_agent = read(agent_path)
+        else:
+            agent_existed = old_state.get('agent_existed', agent_existed)
+    else:
+        old_agent = read(agent_path)
+    policy_path = ROOT / 'payload' / policy
+    block = policy_path.read_text()
+    if agent_path.resolve() == policy_path.resolve():
         raise ValueError('AGENTS source collision')
     changes[agent_path], suffix = agent_add(old_agent, block.encode())
-    current_config = read(config_path)
-    if old_state:
-        current_config = config_remove(current_config, old_state['config_entries'], retain_edited_keys=reset_model)
-    new_config, entries = config_edit(current_config, keep_model)
-    if entries or (old_state and old_state['config_entries']):
+    original_config = read(config_path)
+    current_config = restore_agent_limits(original_config, old_state.get('agent_limit_entries', {}))
+    previous_entries = old_state.get('config_entries', {})
+    if keep_model:
+        new_config, entries = current_config, unchanged_model_entries(current_config, previous_entries)
+    else:
+        current_config = config_remove(current_config, previous_entries, retain_edited_keys=reset_model)
+        model_settings = {'model': root_model or default_model, 'model_reasoning_effort': effort}
+        new_config, entries = config_edit(current_config, model_settings)
+    limit_entries = {}
+    if host_agent_limit:
+        new_config, limit_entries = edit_agent_limits(new_config)
+    if new_config != original_config:
+        if new_config == b'' and not old_state.get('config_existed', original_config is not None):
+            new_config = None
         changes[config_path] = new_config
-    state = {'agent_existed': old_state.get('agent_existed') if old_state else read(agent_path) is not None, 'config_existed': old_state.get('config_existed') if old_state else read(config_path) is not None, 'agent_mode': old_state.get('agent_mode') if old_state else (stat.S_IMODE(agent_path.stat().st_mode) if agent_path.exists() else None), 'config_mode': old_state.get('config_mode') if old_state else (stat.S_IMODE(config_path.stat().st_mode) if config_path.exists() else None), 'version': (ROOT / 'VERSION').read_text().strip(), 'scope': scope, 'base': str(base), 'agent': str(agent_path), 'suffix': suffix, 'config': str(config_path), 'config_entries': entries, 'files': files, 'retired_modes': retired_modes}
+    state = {
+        'agent_existed': agent_existed,
+        'config_existed': old_state.get('config_existed', original_config is not None),
+        'version': (ROOT / 'VERSION').read_text().strip(),
+        'scope': scope, 'base': str(base), 'mode': mode,
+        'root_model': None if keep_model else root_model,
+        'keep_model': keep_model,
+        'host_agent_limit': host_agent_limit, 'agent_limit_entries': limit_entries,
+        'agent': str(agent_path), 'suffix': suffix, 'config': str(config_path),
+        'config_entries': entries, 'files': files, 'retired_modes': retired_modes,
+    }
     changes[state_path] = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode()
     return state, changes, state_path
 
@@ -248,8 +380,9 @@ def plan_uninstall(scope: str, home: Path, workspace: Path) -> tuple[dict, dict[
     if changes[agent] is None and state.get('agent_existed'):
         changes[agent] = b''
     config = Path(state['config'])
-    if state['config_entries']:
-        changes[config] = config_remove(read(config), state['config_entries'])
+    if state['config_entries'] or state.get('agent_limit_entries'):
+        restored = restore_agent_limits(read(config), state.get('agent_limit_entries', {}))
+        changes[config] = config_remove(restored, state['config_entries'])
         if changes[config] == b'' and not state.get('config_existed'):
             changes[config] = None
     changes[state_path] = None
@@ -309,30 +442,44 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--scope', choices=('global', 'workspace'), required=True)
     parser.add_argument('--codex-home', type=Path, default=Path(os.environ.get('CODEX_HOME', '~/.codex')).expanduser())
     parser.add_argument('--workspace', type=Path, default=Path.cwd())
+    parser.add_argument('--mode', choices=MODES)
+    parser.add_argument('--use-host-agent-limit', action=argparse.BooleanOptionalAction, default=None,
+                        help='on Plus/Pro, remove local agent-cap overrides and use Codex host defaults')
     model = parser.add_mutually_exclusive_group()
     model.add_argument('--keep-model', action='store_true')
     model.add_argument('--reset-model', action='store_true', help='on upgrade, restore the workflow model defaults and record later model edits for uninstall')
+    model.add_argument('--root-model', choices=('gpt-6.2-astra', 'gpt-6.2-sol'), help='Plus/Pro root model override')
     args = parser.parse_args(argv)
-    if args.reset_model and args.command != 'install':
-        parser.error('--reset-model requires install')
+    if args.command != 'install' and (args.mode or args.use_host_agent_limit is not None or
+                                      args.keep_model or args.reset_model or args.root_model):
+        parser.error('mode, model, and agent-limit options require install')
     home, workspace = args.codex_home.expanduser().resolve(), args.workspace.expanduser().resolve()
     try:
         if args.command == 'status':
-            _, state_path, _, _ = targets(args.scope, home, workspace)
+            base, state_path, config_path, skill_dir = targets(args.scope, home, workspace)
             raw = read(state_path)
             state = json.loads(raw) if raw else None
-            print(json.dumps({'installed': bool(state), 'version': state.get('version') if state else None, 'scope': args.scope, 'base': str(home if args.scope == 'global' else workspace)}, indent=2))
+            if state:
+                validate_state(state, args.scope, base, config_path, skill_dir)
+            print(json.dumps({'installed': bool(state), 'version': state.get('version') if state else None,
+                              'mode': state.get('mode', 'plus-pro') if state else None, 'scope': args.scope,
+                              'policy_active_at_scope': policy_active(base, state) if state else False,
+                              'base': str(base)}, indent=2))
         else:
             global READS
             _, state_path, _, _ = targets(args.scope, home, workspace)
             with target_lock(state_path.with_name(state_path.name + '.lock')):
                 READS = {}
                 try:
-                    state, changes, _ = (plan_install(args.scope, home, workspace, args.keep_model, args.reset_model) if args.command == 'install' else plan_uninstall(args.scope, home, workspace))
+                    if args.command == 'install':
+                        state, changes, _ = plan_install(args.scope, home, workspace, args.keep_model,
+                            args.reset_model, args.mode, args.use_host_agent_limit, args.root_model)
+                    else:
+                        state, changes, _ = plan_uninstall(args.scope, home, workspace)
                     apply(changes, state, args.command == 'uninstall')
                 finally:
                     READS = None
-            print(f'{args.command} complete: {args.scope}')
+            print(f"{args.command} complete: {args.scope} ({state.get('mode', 'plus-pro')})")
         return 0
     except (OSError, ValueError, UnicodeError, KeyError, RuntimeError, json.JSONDecodeError) as exc:
         print(f'error: {exc}', file=sys.stderr)

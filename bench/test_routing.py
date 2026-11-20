@@ -8,6 +8,23 @@ import routing
 
 
 class RoutingTests(unittest.TestCase):
+    def test_swarm_requires_two_scouts_and_same_answer_as_direct(self):
+        swarm, direct = routing.CASES["swarm"], routing.CASES["batch-direct"]
+        self.assertEqual(swarm.answer, direct.answer)
+        self.assertEqual(swarm.files, direct.files)
+        answer = {"answer": swarm.answer, "evidence": swarm.evidence}
+        evidence = {"worker_observation": True, "workers": [{"role": "ultra-scout"}]}
+        self.assertFalse(routing.checks_for(swarm, answer, evidence, True, True)["routing"])
+        evidence["workers"].append({"role": "ultra-scout"})
+        self.assertTrue(all(routing.checks_for(swarm, answer, evidence, True, True).values()))
+
+    def test_free_dry_run_uses_luna_and_tests_direct_routing(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(routing.main(["--dry-run", "--mode", "free"]), 0)
+        plan = json.loads(output.getvalue())
+        self.assertEqual(plan["root_model"], "gpt-6-luna")
+        self.assertEqual([case["agents_disabled"] for case in plan["planned"]], [False, True])
+
     def test_routine_and_fallback_require_observed_zero_workers(self):
         for name in ("routine", "fallback"):
             case = routing.CASES[name]

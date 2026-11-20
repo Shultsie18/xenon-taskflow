@@ -32,6 +32,20 @@ def usage(input_tokens: int, output_tokens: int) -> dict[str, int]:
 
 
 class ReadUsageTests(unittest.TestCase):
+    def test_distinguishes_parallel_workers_from_sequential_waves(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            write_session(directory, "root.jsonl", "root-id", usage(10, 2))
+            for second_start, expected in ((2, 2), (3, 1)):
+                for child, start, end in (("a", 1, 3), ("b", second_start, 4)):
+                    path = directory / f"{child}.jsonl"
+                    write_session(directory, path.name, child, usage(2, 1), parent="root-id", role="ultra-scout")
+                    with path.open("a") as stream:
+                        for moment, kind in ((start, "task_started"), (end, "task_complete")):
+                            stream.write(json.dumps({"type": "event_msg", "timestamp": f"2026-11-19T00:00:0{moment}Z",
+                                                     "payload": {"type": kind}}) + "\n")
+                self.assertEqual(routing_usage.read_usage(directory, "root-id")["max_parallel_workers"], expected)
+
     def test_sums_root_and_child_usage_and_publishes_safe_role(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)

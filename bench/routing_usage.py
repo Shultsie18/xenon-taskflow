@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,44 @@ def _session_usage(events: list[dict[str, Any]]) -> dict[str, int] | None:
             return None
         cumulative = total
     return cumulative
+
+
+def _task_interval(events: list[dict[str, Any]]) -> tuple[datetime, datetime] | None:
+    started = None
+    for event in events:
+        payload = event.get("payload")
+        if event.get("type") != "event_msg" or not isinstance(payload, dict):
+            continue
+        kind = payload.get("type")
+        timestamp = event.get("timestamp")
+        if kind not in {"task_started", "task_complete"} or not isinstance(timestamp, str):
+            continue
+        try:
+            moment = datetime.fromisoformat(timestamp)
+        except ValueError:
+            continue
+        if moment.tzinfo is None:
+            continue
+        if kind == "task_started" and started is None:
+            started = moment
+        elif kind == "task_complete" and started is not None and moment > started:
+            return started, moment
+    return None
+
+
+def _max_parallel(records: list[dict[str, Any]]) -> int | None:
+    points = []
+    for record in records:
+        interval = record["interval"]
+        if interval is None:
+            return None
+        start, end = interval
+        points.extend(((start, 1), (end, -1)))
+    active = peak = 0
+    for _, delta in sorted(points):
+        active += delta
+        peak = max(peak, active)
+    return peak
 
 
 def _read_file(path: Path) -> dict[str, Any] | None:
@@ -94,6 +133,7 @@ def _read_file(path: Path) -> dict[str, Any] | None:
         "parent_ids": parents,
         "role": role,
         "usage": _session_usage(events),
+        "interval": _task_interval(events),
     }
 
 
@@ -182,6 +222,7 @@ def read_usage(
     total_usage = _sum_usage(usages) if complete else None
     return {
         "workers": workers,
+        "max_parallel_workers": _max_parallel(observed_children) if worker_observation and not duplicate_ids else None,
         "worker_observation": worker_observation,
         "complete": complete,
         "total_usage": total_usage,

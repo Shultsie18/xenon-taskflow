@@ -1,14 +1,118 @@
+import contextlib
+import io
 import json
 import os
 import stat
 from pathlib import Path
 import tempfile
+import tomllib
 import unittest
 
 import install
 
 
 class InstallerTests(unittest.TestCase):
+    def test_free_uses_luna_and_stays_free_on_update(self):
+        self.assertEqual(self.run_cli('install', 'workspace', '--mode', 'free'), 0)
+        self.assertEqual(self.run_cli('install', 'workspace'), 0)
+        config = tomllib.loads((self.workspace / '.codex/config.toml').read_text())
+        self.assertEqual(config, {'model': 'gpt-6-luna', 'model_reasoning_effort': 'high'})
+        self.assertIn('Route — Free', (self.workspace / 'AGENTS.md').read_text())
+        self.assertFalse((self.workspace / '.codex/agents/ultra-qa.toml').exists())
+        self.assertEqual(self.run_cli('uninstall', 'workspace'), 0)
+
+    def test_status_identifies_policy_shadowed_by_later_override(self):
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
+        for blocked in (False, True):
+            if blocked:
+                (self.home / 'AGENTS.override.md').write_text('Different instructions\n')
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(self.run_cli('status'), 0)
+            self.assertEqual(json.loads(out.getvalue())['policy_active_at_scope'], not blocked)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro'), 0)
+        self.assertFalse((self.home / 'AGENTS.md').exists())
+        self.assertIn('Ultra-Optimized Codex Route', (self.home / 'AGENTS.override.md').read_text())
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertEqual((self.home / 'AGENTS.override.md').read_text(), 'Different instructions\n')
+
+    def test_switch_modes_and_restore_agent_limits_and_user_roles(self):
+        config = self.home / 'config.toml'
+        baseline = 'model = "original"\n[agents]\nmax_threads = 1 # old client\nmax_concurrent_threads_per_session = 1\nenabled = false\n'
+        config.write_text(baseline)
+        roles = self.home / 'agents'
+        roles.mkdir()
+        (roles / 'team.toml').write_text('name = "team"\n')
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro', '--use-host-agent-limit'), 0)
+        self.assertEqual(tomllib.loads(config.read_text())['agents'], {'enabled': False})
+        self.assertTrue((roles / 'ultra-qa.toml').is_file())
+        self.assertEqual(self.run_cli('install'), 0)
+        self.assertEqual(tomllib.loads(config.read_text())['agents'], {'enabled': False})
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6-luna')
+        self.assertEqual(tomllib.loads(config.read_text())['agents']['max_threads'], 1)
+        self.assertFalse((roles / 'ultra-qa.toml').exists())
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro', '--use-host-agent-limit'), 0)
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-astra')
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertEqual(config.read_text(), baseline)
+        self.assertEqual(list(roles.iterdir()), [roles / 'team.toml'])
+
+    def test_keep_model_keeps_current_choice_and_persists_on_update(self):
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro'), 0)
+        config = self.home / 'config.toml'
+        config.write_text('model = "available-on-this-client"\n')
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'free', '--keep-model'), 0)
+        self.assertEqual(self.run_cli('install'), 0)
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertEqual(config.read_text(), 'model = "available-on-this-client"\n')
+
+    def test_keep_model_preserves_uninstall_backup_for_unchanged_keys(self):
+        config = self.home / 'config.toml'
+        original = 'model = "original"\nmodel_reasoning_effort = "medium"\n'
+        config.write_text(original)
+        self.assertEqual(self.run_cli('install', 'global', '--root-model', 'gpt-6.2-sol'), 0)
+        self.assertEqual(self.run_cli('install', 'global', '--keep-model'), 0)
+        self.assertEqual(self.run_cli('install'), 0)
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-sol')
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertEqual(config.read_text(), original)
+
+    def test_keep_model_never_adopts_model_text_inside_a_string(self):
+        config = self.home / 'config.toml'
+        config.write_text('model = "original"\n')
+        self.assertEqual(self.run_cli('install', 'global', '--root-model', 'gpt-6.2-sol'), 0)
+        edited = 'developer_instructions = """\nmodel = "gpt-6.2-sol"\n"""\n'
+        config.write_text(edited)
+        self.assertEqual(self.run_cli('install', 'global', '--keep-model'), 0)
+        self.assertEqual(self.run_cli('install'), 0)
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertEqual(config.read_text(), edited)
+
+    def test_paid_sol_override_persists_until_mode_switch(self):
+        self.assertEqual(self.run_cli('install', 'global', '--root-model', 'gpt-6.2-sol'), 0)
+        self.assertEqual(self.run_cli('install'), 0)
+        config = self.home / 'config.toml'
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-sol')
+        self.assertEqual(self.run_cli('install', 'global', '--reset-model'), 0)
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-astra')
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro'), 0)
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-astra')
+
+    def test_complex_or_drifted_limits_are_not_overwritten(self):
+        config = self.home / 'config.toml'
+        original = 'agents = { max_threads = 1, enabled = true }\n'
+        config.write_text(original)
+        self.assertEqual(self.run_cli('install', 'global', '--use-host-agent-limit'), 1)
+        self.assertEqual(config.read_text(), original)
+        self.assertFalse((self.home / 'AGENTS.md').exists())
+        config.write_text('[agents]\nmax_threads = 1\n')
+        self.assertEqual(self.run_cli('install', 'global', '--use-host-agent-limit'), 0)
+        with config.open('a') as stream:
+            stream.write('max_threads = 2\n')
+        self.assertEqual(self.run_cli('uninstall'), 1)
+        self.assertEqual(tomllib.loads(config.read_text())['agents']['max_threads'], 2)
+
     def test_explicit_model_reset_preserves_later_settings_on_uninstall(self):
         config = self.home / 'config.toml'
         original = 'model = "original"\nmodel_reasoning_effort = "medium"\n'
