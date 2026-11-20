@@ -128,7 +128,8 @@ def checks_for(case: Case, answer: dict, usage: dict, spawn_seen: bool, has_root
     if case.role is None:
         routed = has_root and usage.get("worker_observation", False) and not roles and not spawn_seen
     else:
-        routed = usage.get("worker_observation", False) and roles == [case.role] * case.workers
+        routed = (usage.get("worker_observation", False) and roles == [case.role] * case.workers
+                  and usage.get("completed_workers") == case.workers)
     return {
         "answer": answer.get("answer") == case.answer,
         "evidence_status": answer.get("evidence") == case.evidence,
@@ -162,6 +163,9 @@ def live_case(name: str, codex: str, timeout: int, mode: str = "plus-pro",
         (workspace / "AGENTS.md").write_bytes(policy)
         report["policy_sha256"] = hashlib.sha256(policy).hexdigest()
         if not free:
+            skill = workspace / ".agents" / "skills" / "ultra-optimized"
+            shutil.copytree(run.ROOT / ".agents" / "skills" / "ultra-optimized", skill,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             roles = home / "agents"
             roles.mkdir()
             for role in sorted(ROLE_NAMES):
