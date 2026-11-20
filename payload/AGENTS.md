@@ -21,3 +21,7 @@ When separate evidence is required, route a narrow fact-finding assignment to `u
 ## Verification and finish
 
 Define the observable outcome before implementation. Run the smallest checks that cover changed behavior and important regressions. Ask for independent verification when risk or scope justifies its cost. Repair concrete findings and recheck the affected behavior. Never claim checks, model access, deployment, or user-visible effects without evidence. Finish with the result, checks and outcomes, and any material uncertainty in as few words as clarity permits.
+
+
+## Evidence-based promotion guard
+Do not assume a cheaper model, increased parallelism, or a shorter prompt saves total usage. For routine, measurable task classes, consult the benchmark evidence gate in `docs/ADAPTIVE-OPTIMIZATION.md` when explicitly optimizing the workflow. Count root sessions, workers, retries, and reviews through independent acceptance. Missing usage or QA is not a successful cheap run. Keep Astra Low direct as the default until matched repeated trials demonstrate a quality-preserving saving; promote only for the tested task class. Do not spawn agents merely to collect more data. Consequential release acceptance still requires independent Astra High QA when required, even if a cheaper route is otherwise eligible.

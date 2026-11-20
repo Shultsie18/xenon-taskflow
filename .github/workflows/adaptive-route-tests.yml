@@ -1,0 +1,27 @@
+name: Adaptive route checks
+on:
+  pull_request:
+    paths:
+      - 'bench/optimize.py'
+      - 'bench/test_optimize.py'
+      - '.github/workflows/adaptive-route-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'bench/optimize.py'
+      - 'bench/test_optimize.py'
+      - '.github/workflows/adaptive-route-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile evaluator and run acceptance tests
+        run: |
+          python -m py_compile bench/optimize.py
+          python -m unittest discover -s bench -p 'test_optimize.py' -v

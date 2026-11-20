@@ -242,3 +242,15 @@ The installed policy remains the default. [Benchmark results](bench/RESULTS.md)
 The installer tracks its own files and refuses to overwrite unexpected
 changes. See the [release procedure](RELEASING.md) for source archives and
 checksums. The proposed license is [MIT](LICENSE).
+
+
+## Measured route promotion (experimental)
+
+The new offline [cost-per-accepted-task evaluator](docs/ADAPTIVE-OPTIMIZATION.md) scores paired independently graded benchmark trials and counts root, workers, QA, and retries. It rejects unobserved child usage and failure cases. [Implementation](bench/optimize.py) · [Tests](bench/test_optimize.py).
+
+```sh
+python3 -m unittest discover -s bench -p 'test_optimize.py' -v
+python3 bench/optimize.py --trials trials.json --rates rates.json --output route-report.json
+```
+
+Provide measured paired trial data and real model-specific rates. Current v1.3.0 demos are not sufficient to auto-promote a new model globally; the default remains Astra Low direct, with task-aware scout/build/review routing and independent Astra High release QA. This feature is source-level and not yet a tagged release or live-tested Codex installation.
