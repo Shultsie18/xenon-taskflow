@@ -17,16 +17,23 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parent
-BEGIN = '<!-- ultra-optimized-install:start -->'
-END = '<!-- ultra-optimized-install:end -->'
+BEGIN = '<!-- xenon-nexus-install:start -->'
+END = '<!-- xenon-nexus-install:end -->'
+LEGACY_BEGIN = '<!-- ultra-optimized-install:start -->'
+LEGACY_END = '<!-- ultra-optimized-install:end -->'
+# Keep the ownership manifest and lock at the same paths across upgrades.
+STATE_FILE = '.ultra-optimized-install.json'
+SKILL_NAME = 'xenon-nexus'
+LEGACY_SKILL_NAME = 'ultra-optimized'
 MODES = ('free', 'plus', 'pro', 'plus-pro')
 SOL_CORE = 'gpt-6.2-sol'
-SKILL_SOURCE = Path('.agents/skills/ultra-optimized')
+SKILL_SOURCE = Path('.agents/skills') / SKILL_NAME
 SELECTOR = Path('scripts/selector.py')
 ROUTER_FILES = (SELECTOR, Path('scripts/routes.json'), Path('scripts/evidence/trials.json'),
                 Path('scripts/evidence/rates.json'))
 SKILL_FILES = (Path('SKILL.md'),)
-PROFILES = ('ultra-builder', 'ultra-qa', 'ultra-reviewer', 'ultra-scout', 'ultra-solver')
+ROLES = ('builder', 'qa', 'reviewer', 'scout', 'solver')
+PROFILES = tuple(f'nexus-{role}' for role in ROLES)
 AGENT_LIMITS = ('max_concurrent_threads_per_session', 'max_threads')
 READS: dict[Path, tuple[bytes | None, int | None]] | None = None
 
@@ -66,14 +73,14 @@ def write(path: Path, data: bytes | None, mode: int | None = None) -> None:
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
         f.write(data)
         name = f.name
-    default_mode = 0o600 if path.name == '.ultra-optimized-install.json' else 0o644
+    default_mode = 0o600 if path.name == STATE_FILE else 0o644
     os.chmod(name, mode if mode is not None else (stat.S_IMODE(path.stat().st_mode) if path.exists() else default_mode))
     os.replace(name, path)
 
 
 def agent_add(old: bytes | None, payload: bytes) -> tuple[bytes, str]:
     text = (old or b'').decode('utf-8')
-    if BEGIN in text or END in text:
+    if any(marker in text for marker in (BEGIN, END, LEGACY_BEGIN, LEGACY_END)):
         raise ValueError('untracked AGENTS marker collision')
     separator = '\n' if text and text.endswith('\n') else ('\n\n' if text else '')
     body = payload.decode('utf-8')
@@ -220,8 +227,8 @@ def restore_agent_limits(config: bytes | None, entries: dict[str, str]) -> bytes
 
 def targets(scope: str, home: Path, workspace: Path) -> tuple[Path, Path, Path, Path]:
     if scope == 'global':
-        return home, home / '.ultra-optimized-install.json', home / 'config.toml', home / 'skills/ultra-optimized'
-    return workspace, workspace / '.codex/.ultra-optimized-install.json', workspace / '.codex/config.toml', workspace / '.agents/skills/ultra-optimized'
+        return home, home / STATE_FILE, home / 'config.toml', home / 'skills' / SKILL_NAME
+    return workspace, workspace / '.codex' / STATE_FILE, workspace / '.codex/config.toml', workspace / '.agents/skills' / SKILL_NAME
 
 
 def policy_active(base: Path, state: dict) -> bool:
@@ -256,12 +263,13 @@ def validate_state(state: dict, scope: str, base: Path, config_path: Path, skill
     if state.get('agent') not in agent_options:
         raise ValueError('invalid state AGENTS path')
     agent_dir = base / ('agents' if scope == 'global' else '.codex/agents')
+    skill_roots = (skill_dir, skill_dir.with_name(LEGACY_SKILL_NAME))
     for name in state.get('files', {}):
         if not isinstance(name, str) or not os.path.isabs(name) or os.path.normpath(name) != name or '..' in Path(name).parts:
             raise ValueError('noncanonical state managed path')
         path = Path(name)
-        skill_owned = path.is_relative_to(skill_dir) and path != skill_dir
-        profile_owned = path.parent == agent_dir and re.fullmatch(r'ultra-[A-Za-z0-9_-]+\.toml', path.name)
+        skill_owned = any(path.is_relative_to(root) and path != root for root in skill_roots)
+        profile_owned = path.parent == agent_dir and re.fullmatch(r'(?:ultra|nexus)-[A-Za-z0-9_-]+\.toml', path.name)
         if not (skill_owned or profile_owned):
             raise ValueError('invalid state managed file path')
 
@@ -403,8 +411,10 @@ def installation_status(scope: str, home: Path, workspace: Path) -> dict:
             drift.append(name)
     mode = state.get('mode', 'plus-pro') if state else None
     intact = expected.keys() - set(drift)
-    selector = skill_dir / SELECTOR
-    qa = config_path.parent / 'agents/ultra-qa.toml'
+    legacy_skill = skill_dir.with_name(LEGACY_SKILL_NAME)
+    selector = legacy_skill / SELECTOR
+    roles_dir = config_path.parent / 'agents'
+    qa = {str(roles_dir / f'{name}-qa.toml') for name in ('ultra', 'nexus')}
     policy_visible = policy_active(base, state) if state else False
     sol_core_configured = False
     if state.get('sol_core'):
@@ -414,12 +424,12 @@ def installation_status(scope: str, home: Path, workspace: Path) -> dict:
         'installed': bool(state), 'version': state.get('version'), 'mode': mode, 'scope': scope,
         'policy_active_at_scope': policy_visible,
         'native_policy_ready_at_scope': bool(state.get('schema') == 2 and policy_visible),
-        'native_skill_intact': bool(state.get('schema') == 2 and str(skill_dir / 'SKILL.md') in intact),
+        'native_skill_intact': bool(state.get('schema') == 2 and any(str(path / 'SKILL.md') in intact for path in (skill_dir, legacy_skill))),
         'adaptive_router_ready': mode == 'plus-pro' and
-            {str(skill_dir / path) for path in ROUTER_FILES} <= intact,
+            {str(legacy_skill / path) for path in ROUTER_FILES} <= intact,
         'selector_path': str(selector) if mode == 'plus-pro' and str(selector) in expected else None,
         'sol_core_configured_at_scope': sol_core_configured,
-        'qa_profile_ready': mode in ('plus', 'pro', 'plus-pro') and str(qa) in intact,
+        'qa_profile_ready': mode in ('plus', 'pro', 'plus-pro') and bool(qa & intact),
         'managed_file_drift': sorted(drift), 'base': str(base),
     }
 
@@ -462,7 +472,7 @@ def apply(changes: dict[Path, bytes | None], state: dict, uninstall: bool) -> No
     try:
         for path, data in changes.items():
             old, mode = expected[path]
-            target_mode = 0o600 if path.name == '.ultra-optimized-install.json' else mode
+            target_mode = 0o600 if path.name == STATE_FILE else mode
             if not uninstall and str(path) in state.get('retired_modes', {}):
                 target_mode = state['retired_modes'][str(path)]
             if uninstall:

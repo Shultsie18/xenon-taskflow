@@ -89,13 +89,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def policy_path(explicit: Path | None) -> Path | None:
     if explicit:
         return explicit.expanduser().resolve()
-    for candidate in (
-        ROOT / "payload" / "AGENTS.md",
-        ROOT / ".agents" / "skills" / "ultra-optimized" / "SKILL.md",
-    ):
-        if candidate.is_file():
-            return candidate
-    return None
+    candidate = ROOT / "bench" / "historical" / "AGENTS.md"
+    return candidate if candidate.is_file() else None
 
 
 def make_fixture(workspace: Path, use_ultra_policy: bool, policy_text: str | None, fixture: str = "tags") -> None:
@@ -468,7 +463,7 @@ def run_trial(
         if trial.use_ultra_policy and not root_only:
             roles = codex_home / "agents"
             roles.mkdir()
-            for profile in (ROOT / ".codex" / "agents").glob("ultra-*.toml"):
+            for profile in (ROOT / "bench" / "historical" / "agents").glob("ultra-*.toml"):
                 shutil.copyfile(profile, roles / profile.name)
         prompt = (
             "Implement the behavior in README.md. Add at least one regression test, run "

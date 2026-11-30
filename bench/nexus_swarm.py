@@ -32,13 +32,13 @@ DIRECT_POLICY = "Handle the request directly in this session. Complete and verif
 EFFORT = "low"
 ROUTES = {
     "direct": [],
-    "nexus": ["ultra-builder", "ultra-builder"],
+    "nexus": ["nexus-builder", "nexus-builder"],
 }
 EXPECTED_SETTINGS = {
     "root": (trials.SOL, EFFORT),
-    "ultra-builder": (trials.LUNA, "high"),
+    "nexus-builder": (trials.LUNA, "high"),
 }
-RATES_PATH = run.ROOT / ".agents/skills/ultra-optimized/scripts/evidence/rates.json"
+RATES_PATH = run.ROOT / "bench/historical/selector/evidence/rates.json"
 
 
 def seed(work):
@@ -130,7 +130,7 @@ def telemetry(raw):
 
 
 def builders_overlap(rows):
-    builders = [row for row in rows if row["role"] == "ultra-builder"]
+    builders = [row for row in rows if row["role"] in {"nexus-builder", "ultra-builder"}]
     if len(builders) != 2 or any("end_offset_seconds" not in row for row in builders):
         return None
     starts = [row["start_offset_seconds"] for row in builders]
@@ -205,7 +205,7 @@ def trial(codex, route, timeout):
         }
         if route == "nexus":
             route_checks["parallel_builders"] = overlap is not None and overlap > 0
-            names = [row["task_name"] for row in rows if row["role"] == "ultra-builder"]
+            names = [row["task_name"] for row in rows if row["role"] == "nexus-builder"]
             route_checks["named_builders"] = len(names) == len(set(names)) == 2 and all(
                 name.startswith("/root/") for name in names
             )

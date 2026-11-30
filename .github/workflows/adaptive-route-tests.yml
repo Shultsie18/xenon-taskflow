@@ -2,14 +2,14 @@ name: Adaptive route checks
 on:
   pull_request:
     paths:
-      - '.agents/skills/ultra-optimized/scripts/**'
+      - 'bench/historical/selector/**'
       - 'bench/optimize.py'
       - 'bench/test_optimize.py'
       - '.github/workflows/adaptive-route-tests.yml'
   push:
     branches: [main]
     paths:
-      - '.agents/skills/ultra-optimized/scripts/**'
+      - 'bench/historical/selector/**'
       - 'bench/optimize.py'
       - 'bench/test_optimize.py'
       - '.github/workflows/adaptive-route-tests.yml'

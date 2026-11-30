@@ -7,7 +7,7 @@ from statistics import median
 
 from optimize import trial_cost
 
-EVIDENCE = Path(__file__).resolve().parents[1] / ".agents/skills/ultra-optimized/scripts/evidence"
+EVIDENCE = Path(__file__).resolve().parents[1] / "bench/historical/selector/evidence"
 
 
 def summarize(rows, rates):
