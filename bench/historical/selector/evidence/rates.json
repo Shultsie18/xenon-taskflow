@@ -1,0 +1,10 @@
+{
+  "host": "codex-desktop-cli-0.169.1",
+  "source": "https://learn.chatgpt.com/docs/pricing#token-rates",
+  "unit": "credits per million tokens",
+  "models": {
+    "gpt-6.2-astra": {"input": 200, "cached_input": 10, "output": 1000},
+    "gpt-6.2-sol": {"input": 50, "cached_input": 2.5, "output": 250},
+    "gpt-6-luna": {"input": 2.5, "cached_input": 0.25, "output": 12.5}
+  }
+}

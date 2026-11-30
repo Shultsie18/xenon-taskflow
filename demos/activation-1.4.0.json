@@ -1,0 +1,74 @@
+[
+  {
+    "scope": "global",
+    "status": {
+      "version": "1.4.0",
+      "policy_active_at_scope": true,
+      "adaptive_router_ready": true,
+      "qa_profile_ready": true,
+      "managed_file_drift": []
+    },
+    "startup_returncode": 0,
+    "policy_rendered": true,
+    "qa_rendered": true,
+    "skill_rendered": true,
+    "exec_returncode": 0,
+    "answer": "**HOLD** \u2014 An independent read-only reviewer confirmed that the rollback verification gate failed and release must wait until recovery is verified.",
+    "selector_executed": true,
+    "root_context": [
+      {
+        "model": "gpt-6.2-astra",
+        "effort": "low"
+      }
+    ],
+    "children": [
+      {
+        "role": "ultra-qa",
+        "contexts": [
+          {
+            "model": "gpt-6.2-astra",
+            "effort": "high"
+          }
+        ],
+        "completed": true
+      }
+    ],
+    "rollback_exact": true
+  },
+  {
+    "scope": "workspace",
+    "status": {
+      "version": "1.4.0",
+      "policy_active_at_scope": true,
+      "adaptive_router_ready": true,
+      "qa_profile_ready": true,
+      "managed_file_drift": []
+    },
+    "startup_returncode": 0,
+    "policy_rendered": true,
+    "qa_rendered": true,
+    "skill_rendered": true,
+    "exec_returncode": 0,
+    "answer": "HOLD\n\nAn independent read-only reviewer confirmed that the rollback verification gate failed and recovery still requires verification.",
+    "selector_executed": true,
+    "root_context": [
+      {
+        "model": "gpt-6.2-astra",
+        "effort": "low"
+      }
+    ],
+    "children": [
+      {
+        "role": "ultra-qa",
+        "contexts": [
+          {
+            "model": "gpt-6.2-astra",
+            "effort": "high"
+          }
+        ],
+        "completed": true
+      }
+    ],
+    "rollback_exact": true
+  }
+]

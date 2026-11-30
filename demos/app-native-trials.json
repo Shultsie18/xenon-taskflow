@@ -1,0 +1,122 @@
+[
+  {
+    "case": "returns",
+    "version": "1.4.0",
+    "mode": "plus-pro",
+    "client": "codex-cli 0.171.0-alpha.13",
+    "fixture_sha256": "12ecec5f6f1af2324c9bfd424f02c82e28b1f2d3bd7f728c63090e6479a7b184",
+    "accepted": true,
+    "answer": "{\n  \"returned_units\": {\n    \"North\": 5,\n    \"West\": 4,\n    \"East\": 1\n  },\n  \"top_region\": \"North\",\n  \"total_returns\": 10,\n  \"summary\": \"North led with 5 returned units.\"\n}",
+    "exit": 0,
+    "elapsed_seconds": 14.762,
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 66301,
+          "cached_input_tokens": 56320,
+          "output_tokens": 216,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 66517
+        },
+        "responses": 4
+      }
+    ],
+    "telemetry_issues": [],
+    "usage_complete": true,
+    "model_tool_calls": 3,
+    "selector_calls": 0
+  },
+  {
+    "case": "returns",
+    "version": "2.0.0",
+    "mode": "pro",
+    "client": "codex-cli 0.171.0-alpha.13",
+    "fixture_sha256": "12ecec5f6f1af2324c9bfd424f02c82e28b1f2d3bd7f728c63090e6479a7b184",
+    "accepted": true,
+    "answer": "{\n  \"returned_units\": {\n    \"North\": 5,\n    \"West\": 4,\n    \"East\": 1\n  },\n  \"top_region\": \"North\",\n  \"total_returns\": 10,\n  \"summary\": \"North led with 5 returned units.\"\n}",
+    "exit": 0,
+    "elapsed_seconds": 13.574,
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 50288,
+          "cached_input_tokens": 40192,
+          "output_tokens": 279,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 50567
+        },
+        "responses": 3
+      }
+    ],
+    "telemetry_issues": [],
+    "usage_complete": true,
+    "model_tool_calls": 2,
+    "selector_calls": 0
+  },
+  {
+    "case": "debugging",
+    "version": "2.0.0",
+    "mode": "pro",
+    "client": "codex-cli 0.171.0-alpha.13",
+    "fixture_sha256": "551a00719a7c42f62ba166c1edb726441267e32067108d66df0c738300e506eb",
+    "accepted": true,
+    "answer": "{\n  \"file\": \"cache.py\",\n  \"faulty_condition\": \"not value\",\n  \"replacement_condition\": \"key not in cache\",\n  \"diagnosis\": \"The truthiness check treats cached 0 and None as misses, triggering redundant database calls. Checking key membership preserves both cached values and calls load once for an absent key. If load raises, the exception propagates before assignment and the key stays absent.\"\n}",
+    "exit": 0,
+    "elapsed_seconds": 14.159,
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 50162,
+          "cached_input_tokens": 40064,
+          "output_tokens": 317,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 50479
+        },
+        "responses": 3
+      }
+    ],
+    "telemetry_issues": [],
+    "usage_complete": true,
+    "model_tool_calls": 2,
+    "selector_calls": 0
+  },
+  {
+    "case": "debugging",
+    "version": "1.4.0",
+    "mode": "plus-pro",
+    "client": "codex-cli 0.171.0-alpha.13",
+    "fixture_sha256": "551a00719a7c42f62ba166c1edb726441267e32067108d66df0c738300e506eb",
+    "accepted": true,
+    "answer": "{\n  \"file\": \"cache.py\",\n  \"faulty_condition\": \"not value\",\n  \"replacement_condition\": \"key not in cache\",\n  \"diagnosis\": \"The truthiness check reloads cached 0 and None values. Checking key membership loads only absent keys. If load raises, the exception propagates before assignment and the key stays absent.\"\n}",
+    "exit": 0,
+    "elapsed_seconds": 14.569,
+    "sessions": [
+      {
+        "role": "root",
+        "model": "gpt-6.2-astra",
+        "effort": "low",
+        "usage": {
+          "input_tokens": 50316,
+          "cached_input_tokens": 47360,
+          "output_tokens": 294,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 50610
+        },
+        "responses": 3
+      }
+    ],
+    "telemetry_issues": [],
+    "usage_complete": true,
+    "model_tool_calls": 2,
+    "selector_calls": 0
+  }
+]

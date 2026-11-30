@@ -1,0 +1,12 @@
+{
+  "name": "xenon-taskflow",
+  "interface": { "displayName": "Xenon Taskflow" },
+  "plugins": [
+    {
+      "name": "xenon-taskflow-work",
+      "source": { "source": "local", "path": "./work/plugin" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

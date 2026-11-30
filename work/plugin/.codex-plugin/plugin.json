@@ -1,0 +1,16 @@
+{
+  "name": "xenon-taskflow-work",
+  "version": "2.2.0",
+  "description": "Choose a proportionate way to complete and check a research, writing, analysis or implementation task.",
+  "author": { "name": "Shultsie18" },
+  "license": "LicenseRef-Proprietary",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Xenon Taskflow",
+    "shortDescription": "Plan and check deliverables",
+    "longDescription": "Use available sources and tools to finish a task, verify the requested outcome, and give consequential work a second check. Includes one instruction-only skill.",
+    "developerName": "Shultsie18",
+    "category": "Productivity",
+    "capabilities": ["Choose task-specific checks", "Coordinate independent work when useful"]
+  }
+}

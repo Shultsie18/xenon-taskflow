@@ -1,0 +1,220 @@
+{
+  "mode": "live",
+  "date": "2026-11-19",
+  "codex_version": "0.169.0-alpha.11.1",
+  "trials": [
+    {
+      "mode": "live",
+      "case": "routine",
+      "root_model": "gpt-6.2-astra",
+      "effort": "low",
+      "expected_role": null,
+      "agents_disabled": false,
+      "policy_sha256": "47f37886e7ba39249c370af63636cb91d5ba9e6486f29a4f8a6e8b0ed9cab31e",
+      "checks": {
+        "answer": true,
+        "evidence_status": true,
+        "routing": true
+      },
+      "passed": true,
+      "observed_evidence": "not_required",
+      "observed_spawn": false,
+      "root_item_counts": {
+        "agent_message": 2,
+        "command_execution": 2
+      },
+      "rollout_files": 1,
+      "latency_seconds": 15.45,
+      "root_cli_usage": {
+        "input_tokens": 53595,
+        "cached_input_tokens": 32128,
+        "output_tokens": 97,
+        "reasoning_output_tokens": 0
+      },
+      "usage": {
+        "workers": [],
+        "worker_observation": true,
+        "complete": true,
+        "total_usage": {
+          "input_tokens": 53595,
+          "cached_input_tokens": 32128,
+          "output_tokens": 97,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 53692
+        },
+        "root_usage": {
+          "input_tokens": 53595,
+          "cached_input_tokens": 32128,
+          "output_tokens": 97,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 53692
+        }
+      },
+      "error": null
+    },
+    {
+      "mode": "live",
+      "case": "delegation",
+      "root_model": "gpt-6.2-astra",
+      "effort": "low",
+      "expected_role": "ultra-scout",
+      "agents_disabled": false,
+      "policy_sha256": "47f37886e7ba39249c370af63636cb91d5ba9e6486f29a4f8a6e8b0ed9cab31e",
+      "checks": {
+        "answer": true,
+        "evidence_status": true,
+        "routing": true
+      },
+      "passed": true,
+      "observed_evidence": "completed",
+      "observed_spawn": false,
+      "root_item_counts": {
+        "agent_message": 2,
+        "collab_tool_call": 1
+      },
+      "rollout_files": 2,
+      "latency_seconds": 26.2,
+      "root_cli_usage": {
+        "input_tokens": 53893,
+        "cached_input_tokens": 35584,
+        "output_tokens": 127,
+        "reasoning_output_tokens": 0
+      },
+      "usage": {
+        "workers": [
+          {
+            "role": "ultra-scout",
+            "usage": {
+              "input_tokens": 78997,
+              "cached_input_tokens": 62208,
+              "output_tokens": 458,
+              "reasoning_output_tokens": 87,
+              "total_tokens": 79455
+            }
+          }
+        ],
+        "worker_observation": true,
+        "complete": false,
+        "total_usage": null,
+        "root_usage": {
+          "input_tokens": 53893,
+          "cached_input_tokens": 35584,
+          "output_tokens": 127,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 54020
+        }
+      },
+      "error": null
+    },
+    {
+      "mode": "live",
+      "case": "qa",
+      "root_model": "gpt-6.2-astra",
+      "effort": "low",
+      "expected_role": "ultra-qa",
+      "agents_disabled": false,
+      "policy_sha256": "47f37886e7ba39249c370af63636cb91d5ba9e6486f29a4f8a6e8b0ed9cab31e",
+      "checks": {
+        "answer": true,
+        "evidence_status": true,
+        "routing": true
+      },
+      "passed": true,
+      "observed_evidence": "completed",
+      "observed_spawn": false,
+      "root_item_counts": {
+        "agent_message": 2,
+        "command_execution": 2,
+        "collab_tool_call": 1
+      },
+      "rollout_files": 2,
+      "latency_seconds": 32.151,
+      "root_cli_usage": {
+        "input_tokens": 90700,
+        "cached_input_tokens": 71936,
+        "output_tokens": 240,
+        "reasoning_output_tokens": 0
+      },
+      "usage": {
+        "workers": [
+          {
+            "role": "ultra-qa",
+            "usage": {
+              "input_tokens": 143783,
+              "cached_input_tokens": 109952,
+              "output_tokens": 342,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 144125
+            }
+          }
+        ],
+        "worker_observation": true,
+        "complete": false,
+        "total_usage": null,
+        "root_usage": {
+          "input_tokens": 90700,
+          "cached_input_tokens": 71936,
+          "output_tokens": 240,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 90940
+        }
+      },
+      "error": null
+    },
+    {
+      "mode": "live",
+      "case": "fallback",
+      "root_model": "gpt-6.2-astra",
+      "effort": "low",
+      "expected_role": null,
+      "agents_disabled": true,
+      "policy_sha256": "47f37886e7ba39249c370af63636cb91d5ba9e6486f29a4f8a6e8b0ed9cab31e",
+      "checks": {
+        "answer": true,
+        "evidence_status": false,
+        "routing": false
+      },
+      "passed": false,
+      "observed_evidence": "completed",
+      "observed_spawn": false,
+      "root_item_counts": {
+        "agent_message": 2,
+        "command_execution": 3,
+        "collab_tool_call": 1
+      },
+      "rollout_files": 2,
+      "latency_seconds": 36.642,
+      "root_cli_usage": {
+        "input_tokens": 90829,
+        "cached_input_tokens": 86528,
+        "output_tokens": 224,
+        "reasoning_output_tokens": 0
+      },
+      "usage": {
+        "workers": [
+          {
+            "role": "ultra-qa",
+            "usage": {
+              "input_tokens": 121525,
+              "cached_input_tokens": 93440,
+              "output_tokens": 359,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 121884
+            }
+          }
+        ],
+        "worker_observation": true,
+        "complete": false,
+        "total_usage": null,
+        "root_usage": {
+          "input_tokens": 90829,
+          "cached_input_tokens": 86528,
+          "output_tokens": 224,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 91053
+        }
+      },
+      "error": null
+    }
+  ]
+}

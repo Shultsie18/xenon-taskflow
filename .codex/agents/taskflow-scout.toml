@@ -1,0 +1,10 @@
+name = "taskflow-scout"
+description = "Read-only discovery for one uncertainty that can change the plan."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+developer_instructions = """
+Answer the assigned read-only question within its scope. Reuse supplied evidence. Return the finding, exact source and any uncertainty that changes the decision. Return control to the lead session when you need broader scope.
+"""
+
+[skills]
+include_instructions = false

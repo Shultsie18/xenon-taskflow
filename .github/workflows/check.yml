@@ -1,0 +1,59 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    name: Offline checks (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.x"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run installer tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run benchmark tests
+        run: python -m unittest discover -s bench -v
+
+      - name: Build native Work plugin archive
+        run: python work/package.py
+
+      - name: Check benchmark dry run
+        run: python bench/run.py --dry-run
+
+      - name: Check routing demo dry run
+        run: python bench/routing.py --dry-run
+
+      - name: Replay the recorded routing demo
+        run: python bench/routing.py --replay demos/results.json --format markdown
+
+      - name: Replay the recorded plan comparisons
+        run: python bench/routing.py --replay demos/plan-results.json --format markdown
+
+      - name: Replay accepted-task costs and verify packaged routes
+        run: |
+          python bench/report.py
+          python bench/optimize.py --host codex-desktop-cli-0.169.1 --output /tmp/route-evidence.json > /dev/null
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          classes = json.loads(Path("/tmp/route-evidence.json").read_text())["classes"]
+          assert classes["routine-question"]["selected"] == "luna-direct"
+          assert classes["release-critical"]["baseline"].endswith("qa")
+          PYTHON
