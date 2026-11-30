@@ -49,7 +49,7 @@ Open **Codex** from the app menu. Paste the prompt for your plan **once**. Local
 **Free**
 
 ```text
-Install Xenon Nexus v2.0.0 for my Free Codex desktop chats. Clone the v2.0.0 tag of https://github.com/Shultsie18/xenon-nexus into a temporary folder. From it, use Python 3.11+ to run install.py install --scope global --mode free and install.py status --scope global. Verify version 2.0.0 and native_policy_ready_at_scope. Use --keep-model to preserve my current model and unrelated settings.
+Install Xenon Nexus v2.0.0 for my Free Codex desktop chats. Clone the v2.0.0 tag of https://github.com/Shultsie18/xenon-nexus into a temporary folder. From it, use Python 3.11+ to run install.py install --scope global --mode free and install.py status --scope global. Verify version 2.0.0 and native_policy_ready_at_scope. Restore any model settings owned by a previous paid workflow. Preserve my unrelated settings and tell me if I need to select a Free model in the app.
 ```
 
 **Plus**
@@ -68,7 +68,7 @@ For one workspace, add this sentence to your chosen prompt: **“Install only in
 
 ## Does it work automatically?
 
-**Yes, within the scope you installed.** We verified the personal project setup in a real Plus Work chat. It honored a saved test-only instruction absent from the prompt and correctly identified 5 returns for the leading region and 9 overall. Codex reads its global and repository instructions at startup. A native plugin skill can also match relevant requests when enabled. You can describe the outcome without choosing a task category, worker count or route. A paid Codex install can set Sol Low as the starting model. The model picker controls the active chat. Review availability and plugin matching depend on the surface. [Work and Codex compatibility](docs/CODEX-SETUP.md#compatibility)
+**Yes, within the scope you installed.** We verified the personal project setup in a real Plus Work chat. It honored a saved test-only instruction absent from the prompt and correctly identified 5 returns for the leading region and 9 overall. Codex reads its global and repository instructions at startup. A native plugin skill can also match relevant requests when enabled. You can describe the outcome without choosing a task category, worker count or route. A paid Codex install can set Sol High as the starting model. The model picker controls the active chat. Review availability and plugin matching depend on the surface. [Work and Codex compatibility](docs/CODEX-SETUP.md#compatibility)
 
 ## What usage does it save?
 

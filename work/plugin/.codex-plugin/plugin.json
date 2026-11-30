@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "description": "Choose a proportionate way to complete and check a research, writing, analysis or implementation task.",
   "author": { "name": "Shultsie18" },
-  "license": "MIT",
+  "license": "LicenseRef-Proprietary",
   "skills": "./skills/",
   "interface": {
     "displayName": "Xenon Nexus",

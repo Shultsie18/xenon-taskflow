@@ -347,6 +347,7 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
     previous_entries = old_state.get('config_entries', {})
     if keep_model:
         new_config, entries = current_config, unchanged_model_entries(current_config, previous_entries)
+        sol_core = mode != 'free' and bool(old_state.get('sol_core')) and entries.keys() >= {'model', 'model_reasoning_effort'}
     else:
         # Return legacy fixed defaults to the user's prior configuration. Preserve
         # later picker edits when releasing the workflow's ownership of a key.
@@ -354,7 +355,7 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
                                        retain_edited_keys=reset_model or root_model is None)
         settings = {'model': root_model} if root_model else {}
         if sol_core:
-            settings['model_reasoning_effort'] = 'low'
+            settings['model_reasoning_effort'] = 'high'
         new_config, entries = config_edit(current_config, settings)
     limit_entries = {}
     if host_agent_limit:
@@ -510,7 +511,7 @@ def main(argv: list[str] | None = None) -> int:
     model = parser.add_mutually_exclusive_group()
     model.add_argument('--keep-model', action='store_true')
     model.add_argument('--reset-model', action='store_true', help='release workflow-owned model settings, keeping later user edits')
-    model.add_argument('--sol-core', action='store_true', help='paid opt-in: configure GPT-6.2 Sol at low effort after confirming availability')
+    model.add_argument('--sol-core', action='store_true', help='paid opt-in: configure GPT-6.2 Sol at high effort after confirming availability')
     model.add_argument('--root-model', help='explicit paid-plan model ID confirmed available in your Codex client')
     args = parser.parse_args(argv)
     if args.command != 'install' and (args.mode or args.use_host_agent_limit is not None or

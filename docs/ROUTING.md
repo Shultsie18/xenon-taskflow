@@ -13,6 +13,6 @@ Send the outcome, inputs, write or read ownership, constraints and acceptance ev
 
 ## Review
 
-A paid Codex setup can use Sol Low for Nexus Core, Luna High for bounded work, Sol Medium for focused independent review, and Astra High for consequential QA. In an existing chat the current model leads. ChatGPT Work uses its own available capabilities. Honor host permissions, caps and the user’s verification requirements. A required review stays pending until independent evidence arrives. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+A paid Codex setup can use Sol High for Nexus Core, Luna High for bounded work, Sol Medium for focused independent review, and Astra High for consequential QA. In an existing chat the current model leads. ChatGPT Work uses its own available capabilities. Honor host permissions, caps and the user’s verification requirements. A required review stays pending until independent evidence arrives. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 Nexus Bench keeps measured recommendations tied to the host and task. The launch-time selector remains available for reproducing the historical CLI experiments. [Benchmark methods](../bench/README.md) · [Historical selector](ADAPTIVE-OPTIMIZATION.md)
