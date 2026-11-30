@@ -32,16 +32,21 @@ class InstallerTests(unittest.TestCase):
                     self.assertEqual(status['managed_file_drift'], [])
                     self.assertTrue(status['native_policy_ready_at_scope'])
                     self.assertTrue(status['native_skill_intact'])
+                    self.assertTrue(status['review_tool_ready'])
                     self.assertEqual(status['qa_profile_ready'], plan != 'free')
                     self.assertFalse(status['adaptive_router_ready'])
                     self.assertIsNone(status['selector_path'])
                     base = Path(status['base'])
+                    skill = base / ('skills' if scope == 'global' else '.agents/skills') / install.SKILL_NAME
+                    review = skill / 'scripts/review.py'
+                    self.assertTrue(review.is_file())
                     policy = (base / 'AGENTS.md').read_text()
                     self.assertIn(f'## {plan.capitalize()} plan', policy)
                     self.assertNotIn('selector.py', policy)
                     config_dir = base if scope == 'global' else base / '.codex'
                     self.assertFalse((config_dir / 'config.toml').exists())
                     self.assertEqual(self.run_cli('uninstall', scope), 0)
+                    self.assertFalse(review.exists())
                     self.assertFalse((base / 'AGENTS.md').exists())
 
     def test_legacy_paid_migration_retires_selector_and_preserves_unmanaged_evidence(self):

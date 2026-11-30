@@ -33,7 +33,7 @@ SKILL_SOURCE = Path('.agents/skills') / SKILL_NAME
 SELECTOR = Path('scripts/selector.py')
 ROUTER_FILES = (SELECTOR, Path('scripts/routes.json'), Path('scripts/evidence/trials.json'),
                 Path('scripts/evidence/rates.json'))
-SKILL_FILES = (Path('SKILL.md'),)
+SKILL_FILES = (Path('SKILL.md'), Path('scripts/review.py'))
 ROLES = ('builder', 'qa', 'reviewer', 'scout', 'solver')
 PROFILES = tuple(f'taskflow-{role}' for role in ROLES)
 AGENT_LIMITS = ('max_concurrent_threads_per_session', 'max_threads')
@@ -449,6 +449,7 @@ def installation_status(scope: str, home: Path, workspace: Path) -> dict:
         'policy_active_at_scope': policy_visible,
         'native_policy_ready_at_scope': bool(state.get('schema') == 2 and policy_visible),
         'native_skill_intact': bool(state.get('schema') == 2 and any(str(path / 'SKILL.md') in intact for path in (skill_dir, *(skill_dir.with_name(name) for name in LEGACY_SKILLS)))),
+        'review_tool_ready': str(skill_dir / 'scripts/review.py') in intact,
         'adaptive_router_ready': mode == 'plus-pro' and
             {str(legacy_skill / path) for path in ROUTER_FILES} <= intact,
         'selector_path': str(selector) if mode == 'plus-pro' and str(selector) in expected else None,

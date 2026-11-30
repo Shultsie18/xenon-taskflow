@@ -1,6 +1,6 @@
 # Codex setup for advanced users
 
-Start with the [desktop install prompt](../README.md#codex-in-the-desktop-app). The global option applies to new local Codex chats for the current Codex home. A workspace install applies in the target repository. Trust the project in the desktop app for project configuration and roles. Deeper project guidance and workspace policies can change effective behavior.
+Start with the [desktop install prompt](../README.md#codex-desktop). The global option applies to new local Codex chats for the current Codex home. A workspace install applies in the target repository. Trust the project in the desktop app for project configuration and roles. Deeper project guidance and workspace policies can change effective behavior.
 
 ### Upgrade, change plans or uninstall
 
@@ -21,7 +21,7 @@ Paid Codex users with GPT-6.2 Sol in the model picker can add `--sol-core` durin
 Run these from the tagged clone. Substitute your actual project path and plan. Ordinary tasks need no terminal commands.
 
 ```sh
-git clone --branch v2.2.0 https://github.com/Shultsie18/xenon-taskflow.git
+git clone --branch v2.3.0 https://github.com/Shultsie18/xenon-taskflow.git
 cd xenon-taskflow
 python3 install.py install --scope global --mode plus --keep-model
 python3 install.py status --scope global
@@ -45,4 +45,4 @@ For compatible paid installs, `--use-host-agent-limit` reversibly clears support
 
 Free has limited local Codex access. OpenAI lists limited GPT-5.6 Terra for Free desktop Codex and identifies GPT-6 Luna where available. An installation cannot infer a guaranteed model from your subscription name, so the app preset keeps the model your client already supplies. Codex Cloud is available on eligible Plus and Pro accounts. [Official model access](https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt) · [Codex models](https://learn.chatgpt.com/docs/models) · [Cloud eligibility](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)
 
-For the repository-only Cloud setup, append [common instructions](../payload/AGENTS.md) and one plan section ([Free](../payload/AGENTS.free.md), [Plus](../payload/AGENTS.plus.md), [Pro](../payload/AGENTS.pro.md)). Named helper roles require separate host support. If required independent review is unavailable, the release stays pending. [Instruction precedence](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments)
+For the repository-only Cloud setup, append [common instructions](../payload/AGENTS.md) and one plan section ([Free](../payload/AGENTS.free.md), [Plus](../payload/AGENTS.plus.md), [Pro](../payload/AGENTS.pro.md)). This copies the policy. Named roles and the review script need their files on the target host. If required independent review is unavailable, the release stays pending. [Instruction precedence](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments)

@@ -2,9 +2,9 @@
 
 **Task routing and review for Codex and ChatGPT Work.**
 
-A one-time install gives your assistant rules for when to work directly, split independent work, or bring in a reviewer. You describe the task as usual. Taskflow starts with the smallest setup that fits and checks the result before calling the work done.
+A one-time install gives Codex rules for when to work directly, split independent work, or bring in a reviewer. Describe the task as usual. Taskflow can also check whether release sign-off still applies to the commit you're about to ship.
 
-For example, if you ask Codex to fix two unrelated bugs, Taskflow can assign the fixes to separate workers, then run the shared regression checks after integrating both changes. A one-line fix stays with the current session. On a release that requires independent sign-off, an unverified rollback leaves the release pending.
+For example, say the reviewer verified the rollback and then you changed the migration. Taskflow's local Git check rejects the old sign-off against the new commit. It also keeps a release pending if a required check, such as rollback, has no passing evidence. [Try the review check](docs/ROUTING.md#check-release-sign-off-against-git)
 
 ## Install
 
@@ -13,7 +13,7 @@ For example, if you ask Codex to fix two unrelated bugs, Taskflow can assign the
 Open a Codex chat and paste this. Change `--mode plus` to `--mode free` or `--mode pro` to match your plan.
 
 ```text
-Install Xenon Taskflow v2.2.0 from https://github.com/Shultsie18/xenon-taskflow. Clone the v2.2.0 tag to a temporary directory and run its installer with Python 3.11 or newer. Run install.py install --scope global --mode plus --keep-model, then install.py status --scope global. Preserve unrelated settings and confirm version 2.2.0. Tell me when to start a new chat.
+Install Xenon Taskflow v2.3.0 from https://github.com/Shultsie18/xenon-taskflow. Clone the v2.3.0 tag to a temporary directory and run its installer with Python 3.11 or newer. Run install.py install --scope global --mode plus --keep-model, then install.py status --scope global. Preserve unrelated settings and confirm version 2.3.0. Tell me when to start a new chat.
 ```
 
 Global setup applies to new local Codex chats. For a single repository, ask Codex to install in the current workspace. Free uses your available model and defaults to direct work. Plus and Pro can use supported subagents and review profiles. [Install, upgrade and uninstall](docs/CODEX-SETUP.md)
@@ -27,7 +27,7 @@ Copy one preset for [Free](work/free.txt), [Plus](work/plus.txt) or [Pro](work/p
 Paste this into Codex. It also works for the previous version of this project.
 
 ```text
-Update my existing workflow to Xenon Taskflow v2.2.0 from https://github.com/Shultsie18/xenon-taskflow. Download the v2.2.0 tag to a temporary directory. Check installation status for global and for my currently open workspace. Upgrade only scopes already installed, using --keep-model. Preserve my plan and existing settings. Check status afterward and report which scopes upgraded and whether any old managed files remain active.
+Update my existing workflow to Xenon Taskflow v2.3.0 from https://github.com/Shultsie18/xenon-taskflow. Download the v2.3.0 tag to a temporary directory. Check installation status for global and for my currently open workspace. Upgrade only scopes already installed, using --keep-model. Preserve my plan and existing settings. Check status afterward and report which scopes upgraded and whether any old managed files remain active.
 ```
 
 For Work, replace the old project-instructions block with the new preset. For terminal installation, plan switching, and removal, see the [advanced setup guide](docs/CODEX-SETUP.md).
@@ -42,7 +42,7 @@ Taskflow uses the active model and tool permissions. It installs instructions, s
 
 ## Evidence
 
-In one matched coding test, direct execution and two parallel workers both passed. The two workers overlapped, but the swarm took about 72 seconds and 3.70 estimated credits. Direct execution took about 37 seconds and 1.16 credits. That result is why the setup keeps bounded work direct. [Benchmark data](demos/SWARM-BENCHMARK.md) · [Public research behind the policy](docs/ARCHITECTURE-EVIDENCE.md)
+In one matched coding test, both routes passed. Direct execution took about 37 seconds and 1.16 estimated credits. Two parallel workers took about 72 seconds and 3.70 credits. That small test supports keeping bounded work direct. A head-to-head comparison against the current `codex_workflow` is still open. [Benchmark data](demos/SWARM-BENCHMARK.md) · [Routing research](docs/ARCHITECTURE-EVIDENCE.md)
 
 [Releases](https://github.com/Shultsie18/xenon-taskflow/releases) · [License](LICENSE) · [Original workflow inspiration](https://github.com/viettran-edgeAI/codex_workflow)
 
