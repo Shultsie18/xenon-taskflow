@@ -6,7 +6,7 @@ A paid Codex installation can set Sol High as its starting model. Named roles us
 
 Global and workspace migrations preserve unrelated instructions and retire installer-owned copies of the old per-task selector. Legacy combined paid installs map to Plus. The optional Work plugin contains a Markdown skill, with separate install instructions for personal desktops and compatible managed workspaces. [Codex setup and rollback](CODEX-SETUP.md) · [Work setup](WORK.md)
 
-Nexus Bench compares matched direct and swarm execution. The earlier personal Work project smoke test verified automatic instruction carryover in a real Plus Work chat. The pre-Nexus app-native pilot passed both file-analysis and debugging checks and used fewer tokens, with higher estimated credits in aggregate. [Swarm results](../demos/NEXUS-SWARM.md) · [Earlier app evidence](../demos/APP-NATIVE.md)
+Nexus Bench compares matched direct and swarm execution. The earlier personal Work project smoke test verified automatic instruction carryover in a real Plus Work chat. The pre-Nexus app-native pilot passed both file-analysis and debugging checks and used fewer tokens, with higher estimated credits in aggregate. [Swarm results](../demos/SWARM-BENCHMARK.md) · [Earlier app evidence](../demos/APP-NATIVE.md)
 
 This release uses a proprietary license for authorized internal use of unmodified copies. Earlier releases carry their original license terms. [License](../LICENSE)
 

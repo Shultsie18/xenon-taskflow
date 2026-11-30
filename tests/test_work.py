@@ -24,7 +24,7 @@ class WorkDistributionTests(unittest.TestCase):
 
     def test_catalog_resolves_to_a_skills_only_plugin(self):
         catalog = json.loads((package.ROOT / ".agents/plugins/marketplace.json").read_text())
-        entry = next(item for item in catalog["plugins"] if item["name"] == "xenon-nexus-work")
+        entry = next(item for item in catalog["plugins"] if item["name"] == "xenon-taskflow-work")
         self.assertEqual(entry["source"]["source"], "local")
         self.assertEqual((package.ROOT / entry["source"]["path"]).resolve(), package.PLUGIN)
         self.assertEqual(entry["policy"]["installation"], "AVAILABLE")
@@ -36,7 +36,7 @@ class WorkDistributionTests(unittest.TestCase):
         for field in ("displayName", "shortDescription", "developerName", "longDescription"):
             self.assertTrue(manifest["interface"][field].strip())
         skill = (package.PLUGIN / package.SKILL).read_text()
-        self.assertTrue(skill.startswith("---\nname: finish-and-check\ndescription: "))
+        self.assertTrue(skill.startswith("---\nname: xenon-taskflow\ndescription: "))
         self.assertTrue(skill.split("\n---\n", 1)[1].strip())
 
     def test_all_presets_fit_free_custom_instructions_and_match_the_release(self):
@@ -45,5 +45,5 @@ class WorkDistributionTests(unittest.TestCase):
             with self.subTest(plan=plan):
                 preset = (package.ROOT / "work" / f"{plan}.txt").read_text()
                 self.assertLessEqual(len(preset), 1500)
-                self.assertEqual(preset.splitlines()[0], f"Xenon Nexus {version} ({plan.title()})")
-                self.assertEqual(preset.splitlines()[-1], "End Xenon Nexus")
+                self.assertEqual(preset.splitlines()[0], f"Xenon Taskflow {version} ({plan.title()})")
+                self.assertEqual(preset.splitlines()[-1], "End Xenon Taskflow")

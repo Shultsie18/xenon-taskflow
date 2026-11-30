@@ -1,11 +1,11 @@
 ---
-name: finish-and-check
+name: xenon-taskflow
 description: Use for research briefs, writing with source or audience constraints, file analysis, coding, debugging, refactoring, multi-step deliverables and release verification when the work calls for a choice of sources, execution steps or quality checks. Skip casual conversation and simple questions.
 ---
 
-Nexus Core works in the current chat with its available tools, permissions, model and settings. Honor the user's requested process and project instructions. If a Xenon Nexus plan preset or Codex policy already governs the task, follow that policy and skip the steps below. Carry out a delegated task using its assigned outcome and check. If the plan is unknown, proceed directly with the available capabilities.
+The lead session works in the current chat with its available tools, permissions, model and settings. Honor the user's requested process and project instructions. If a saved Taskflow preset or the installed Codex policy already governs the task, follow that policy and skip the steps below. Carry out a delegated task using its assigned outcome and check. If the plan is unknown, proceed directly with the available capabilities.
 
-Identify the deliverable and the check that would catch the most important error while you read the request. A simple question or short rewrite usually needs just an answer. Reuse supplied context. Nexus Router chooses the smallest set of necessary sources, tools and steps. Use a specialist skill for the actual artifact when available.
+Identify the deliverable and the check that would catch the most important error while you read the request. A simple question or short rewrite usually needs just an answer. Reuse supplied context. Choose the smallest set of necessary sources, tools and steps. Use a specialist skill for the actual artifact when available.
 
 | Work requested | Do and check |
 | --- | --- |
@@ -17,4 +17,4 @@ Identify the deliverable and the check that would catch the most important error
 
 Keep Free work direct, with a targeted check. On Plus, delegate a bounded piece only when its expected benefit covers the handoff and integration. On Pro, give a difficult decision or independent review a stronger available model when the expected reduction in rework justifies the extra usage. Respect the chosen plan preset and available allowance. Model and capability access come from the host.
 
-Nexus Swarm gives each worker one outcome, necessary context, ownership and an acceptance check. Run ready independent packages concurrently, then integrate before dependent work starts. Nexus Verify inspects evidence for the integrated revision and rechecks affected criteria after edits. Pause affected dependents on failure, keep verified work and retry only after fixing the cause or confirming a transient fault. Report results and material gaps. Measure usage only when the user asks for an evaluation, using host-reported totals where available.
+Give each worker one outcome, necessary context, ownership and an acceptance check. Run ready independent packages concurrently, then integrate before dependent work starts. The lead session inspects evidence for the integrated revision and rechecks affected criteria after edits. Pause affected dependents on failure, keep verified work and retry only after fixing the cause or confirming a transient fault. Report results and material gaps. Measure usage only when the user asks for an evaluation, using host-reported totals where available.

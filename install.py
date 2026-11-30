@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reversible, conservative installer for Xenon Nexus in Codex."""
+"""Reversible, conservative installer for Xenon Taskflow in Codex."""
 from __future__ import annotations
 
 import argparse
@@ -17,14 +17,16 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parent
-BEGIN = '<!-- xenon-nexus-install:start -->'
-END = '<!-- xenon-nexus-install:end -->'
+BEGIN = '<!-- xenon-taskflow-install:start -->'
+END = '<!-- xenon-taskflow-install:end -->'
 LEGACY_BEGIN = '<!-- ultra-optimized-install:start -->'
 LEGACY_END = '<!-- ultra-optimized-install:end -->'
-# Keep the ownership manifest and lock at the same paths across upgrades.
-STATE_FILE = '.ultra-optimized-install.json'
-SKILL_NAME = 'xenon-nexus'
-LEGACY_SKILL_NAME = 'ultra-optimized'
+NEXUS_BEGIN = '<!-- xenon-nexus-install:start -->'
+NEXUS_END = '<!-- xenon-nexus-install:end -->'
+STATE_FILE = '.xenon-taskflow-install.json'
+LEGACY_STATE_FILE = '.ultra-optimized-install.json'
+SKILL_NAME = 'xenon-taskflow'
+LEGACY_SKILLS = ('ultra-optimized', 'xenon-nexus')
 MODES = ('free', 'plus', 'pro', 'plus-pro')
 SOL_CORE = 'gpt-6.2-sol'
 SKILL_SOURCE = Path('.agents/skills') / SKILL_NAME
@@ -33,7 +35,7 @@ ROUTER_FILES = (SELECTOR, Path('scripts/routes.json'), Path('scripts/evidence/tr
                 Path('scripts/evidence/rates.json'))
 SKILL_FILES = (Path('SKILL.md'),)
 ROLES = ('builder', 'qa', 'reviewer', 'scout', 'solver')
-PROFILES = tuple(f'nexus-{role}' for role in ROLES)
+PROFILES = tuple(f'taskflow-{role}' for role in ROLES)
 AGENT_LIMITS = ('max_concurrent_threads_per_session', 'max_threads')
 READS: dict[Path, tuple[bytes | None, int | None]] | None = None
 
@@ -73,14 +75,14 @@ def write(path: Path, data: bytes | None, mode: int | None = None) -> None:
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
         f.write(data)
         name = f.name
-    default_mode = 0o600 if path.name == STATE_FILE else 0o644
+    default_mode = 0o600 if path.name in (STATE_FILE, LEGACY_STATE_FILE) else 0o644
     os.chmod(name, mode if mode is not None else (stat.S_IMODE(path.stat().st_mode) if path.exists() else default_mode))
     os.replace(name, path)
 
 
 def agent_add(old: bytes | None, payload: bytes) -> tuple[bytes, str]:
     text = (old or b'').decode('utf-8')
-    if any(marker in text for marker in (BEGIN, END, LEGACY_BEGIN, LEGACY_END)):
+    if any(marker in text for marker in (BEGIN, END, NEXUS_BEGIN, NEXUS_END, LEGACY_BEGIN, LEGACY_END)):
         raise ValueError('untracked AGENTS marker collision')
     separator = '\n' if text and text.endswith('\n') else ('\n\n' if text else '')
     body = payload.decode('utf-8')
@@ -231,6 +233,28 @@ def targets(scope: str, home: Path, workspace: Path) -> tuple[Path, Path, Path, 
     return workspace, workspace / '.codex' / STATE_FILE, workspace / '.codex/config.toml', workspace / '.agents/skills' / SKILL_NAME
 
 
+def read_state(state_path: Path) -> tuple[Path, dict]:
+    legacy_path = state_path.with_name(LEGACY_STATE_FILE)
+    current, legacy = read(state_path), read(legacy_path)
+    if current is not None and legacy is not None:
+        raise ValueError('two installation manifests found in the same scope')
+    if current is not None:
+        return state_path, json.loads(current)
+    if legacy is not None:
+        return legacy_path, json.loads(legacy)
+    return state_path, {}
+
+
+@contextmanager
+def lock_legacy_install(state_path: Path):
+    legacy = state_path.with_name(LEGACY_STATE_FILE)
+    if read(legacy) is None:
+        yield
+    else:
+        with target_lock(legacy.with_name(legacy.name + '.lock')):
+            yield
+
+
 def policy_active(base: Path, state: dict) -> bool:
     """Check the managed block at this scope with Codex's file precedence."""
     for name in ('AGENTS.override.md', 'AGENTS.md'):
@@ -263,13 +287,13 @@ def validate_state(state: dict, scope: str, base: Path, config_path: Path, skill
     if state.get('agent') not in agent_options:
         raise ValueError('invalid state AGENTS path')
     agent_dir = base / ('agents' if scope == 'global' else '.codex/agents')
-    skill_roots = (skill_dir, skill_dir.with_name(LEGACY_SKILL_NAME))
+    skill_roots = (skill_dir, *(skill_dir.with_name(name) for name in LEGACY_SKILLS))
     for name in state.get('files', {}):
         if not isinstance(name, str) or not os.path.isabs(name) or os.path.normpath(name) != name or '..' in Path(name).parts:
             raise ValueError('noncanonical state managed path')
         path = Path(name)
         skill_owned = any(path.is_relative_to(root) and path != root for root in skill_roots)
-        profile_owned = path.parent == agent_dir and re.fullmatch(r'(?:ultra|nexus)-[A-Za-z0-9_-]+\.toml', path.name)
+        profile_owned = path.parent == agent_dir and re.fullmatch(r'(?:ultra|nexus|taskflow)-[A-Za-z0-9_-]+\.toml', path.name)
         if not (skill_owned or profile_owned):
             raise ValueError('invalid state managed file path')
 
@@ -278,8 +302,7 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
                  mode: str | None = None, host_agent_limit: bool | None = None,
                  root_model: str | None = None, sol_core: bool = False) -> tuple[dict, dict[Path, bytes | None], Path]:
     base, state_path, config_path, skill_dir = targets(scope, home, workspace)
-    state_bytes = read(state_path)
-    old_state = json.loads(state_bytes) if state_bytes else {}
+    prior_state_path, old_state = read_state(state_path)
     if old_state:
         validate_state(old_state, scope, base, config_path, skill_dir)
     previous_mode = old_state.get('mode', 'plus-pro') if old_state else 'free'
@@ -387,13 +410,14 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
         'checkout_files': checkout_files,
     }
     changes[state_path] = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode()
+    if prior_state_path != state_path:
+        changes[prior_state_path] = None
     return state, changes, state_path
 
 
 def installation_status(scope: str, home: Path, workspace: Path) -> dict:
     base, state_path, config_path, skill_dir = targets(scope, home, workspace)
-    raw = read(state_path)
-    state = json.loads(raw) if raw else {}
+    _, state = read_state(state_path)
     if state:
         validate_state(state, scope, base, config_path, skill_dir)
     expected = {name: item['installed'] for name, item in state.get('files', {}).items()}
@@ -411,10 +435,10 @@ def installation_status(scope: str, home: Path, workspace: Path) -> dict:
             drift.append(name)
     mode = state.get('mode', 'plus-pro') if state else None
     intact = expected.keys() - set(drift)
-    legacy_skill = skill_dir.with_name(LEGACY_SKILL_NAME)
+    legacy_skill = skill_dir.with_name(LEGACY_SKILLS[0])
     selector = legacy_skill / SELECTOR
     roles_dir = config_path.parent / 'agents'
-    qa = {str(roles_dir / f'{name}-qa.toml') for name in ('ultra', 'nexus')}
+    qa = {str(roles_dir / f'{name}-qa.toml') for name in ('ultra', 'nexus', 'taskflow')}
     policy_visible = policy_active(base, state) if state else False
     sol_core_configured = False
     if state.get('sol_core'):
@@ -424,7 +448,7 @@ def installation_status(scope: str, home: Path, workspace: Path) -> dict:
         'installed': bool(state), 'version': state.get('version'), 'mode': mode, 'scope': scope,
         'policy_active_at_scope': policy_visible,
         'native_policy_ready_at_scope': bool(state.get('schema') == 2 and policy_visible),
-        'native_skill_intact': bool(state.get('schema') == 2 and any(str(path / 'SKILL.md') in intact for path in (skill_dir, legacy_skill))),
+        'native_skill_intact': bool(state.get('schema') == 2 and any(str(path / 'SKILL.md') in intact for path in (skill_dir, *(skill_dir.with_name(name) for name in LEGACY_SKILLS)))),
         'adaptive_router_ready': mode == 'plus-pro' and
             {str(legacy_skill / path) for path in ROUTER_FILES} <= intact,
         'selector_path': str(selector) if mode == 'plus-pro' and str(selector) in expected else None,
@@ -436,10 +460,9 @@ def installation_status(scope: str, home: Path, workspace: Path) -> dict:
 
 def plan_uninstall(scope: str, home: Path, workspace: Path) -> tuple[dict, dict[Path, bytes | None], Path]:
     base, state_path, config_path, skill_dir = targets(scope, home, workspace)
-    raw = read(state_path)
-    if raw is None:
+    state_path, state = read_state(state_path)
+    if not state:
         raise ValueError('no installation state')
-    state = json.loads(raw)
     validate_state(state, scope, base, config_path, skill_dir)
     changes = {}
     for name, item in state['files'].items():
@@ -472,7 +495,7 @@ def apply(changes: dict[Path, bytes | None], state: dict, uninstall: bool) -> No
     try:
         for path, data in changes.items():
             old, mode = expected[path]
-            target_mode = 0o600 if path.name == STATE_FILE else mode
+            target_mode = 0o600 if path.name in (STATE_FILE, LEGACY_STATE_FILE) else mode
             if not uninstall and str(path) in state.get('retired_modes', {}):
                 target_mode = state['retired_modes'][str(path)]
             if uninstall:
@@ -534,7 +557,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             global READS
             _, state_path, _, _ = targets(args.scope, home, workspace)
-            with target_lock(state_path.with_name(state_path.name + '.lock')):
+            with target_lock(state_path.with_name(state_path.name + '.lock')), lock_legacy_install(state_path):
                 READS = {}
                 try:
                     if args.command == 'install':

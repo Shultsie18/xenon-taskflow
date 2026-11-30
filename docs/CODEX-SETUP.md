@@ -1,26 +1,31 @@
-# Codex setup and compatibility
+# Codex setup for advanced users
 
-Start with the [one-time desktop prompts](../README.md#codex-in-the-desktop-app). The global option applies to new local Codex chats for the current Codex home. A workspace install applies in the target repository. Trust the project in the desktop app for project configuration and roles. Deeper project guidance and workspace policies can change effective behavior.
+Start with the [desktop install prompt](../README.md#codex-in-the-desktop-app). The global option applies to new local Codex chats for the current Codex home. A workspace install applies in the target repository. Trust the project in the desktop app for project configuration and roles. Deeper project guidance and workspace policies can change effective behavior.
 
-### Update an existing installation
+### Upgrade, change plans or uninstall
+
+Use the [update prompt](../README.md#update-an-existing-install) or rerun the installer from the new tag with the same scope. Keep the hidden installation manifest in place. The installer uses it to retire files owned by older versions and preserve your changes.
+
+For a paid plan switch, add **“Use `--mode plus`”** or **“Use `--mode pro`”**. For a downgrade, use **`--mode free` without `--keep-model`** to release the previous workflow's paid-model pin. Choose a model available to your plan in the app if you had set your own paid model. For removal, paste this into Codex and choose the scope you want.
 
 ```text
-Upgrade my existing Xenon Nexus installation to v2.1.0. Capture the open workspace path, then clone the v2.1.0 tag from https://github.com/Shultsie18/xenon-nexus to a temporary directory. Use Python 3.11+ to run install.py status for global and for the original workspace. Run install with --keep-model in each already-installed scope only. Preserve my model, existing instructions and local agent settings. Check the new version, active policy and managed-file drift for each installed scope. Tell me which plan is active. The migration replaces the legacy Ultra-Optimized skill and roles that the installer owns.
+Remove Xenon Taskflow from my global Codex setup. Use the current tagged installer from https://github.com/Shultsie18/xenon-taskflow. Run install.py uninstall --scope global and then install.py status --scope global. Preserve unrelated files. If a managed file was edited, stop and tell me which file needs review.
 ```
 
-For a paid plan switch, add **“Use `--mode plus`”** or **“Use `--mode pro`”**. For a downgrade, use **`--mode free` without `--keep-model`** to release the previous workflow's paid-model pin. Choose a model available to your plan in the app if you had set your own paid model. To remove the installation, ask Codex to run the tagged installer's `uninstall` command for the named scope, then `status`. Keep the scope's hidden installation state until removal is complete. It records the originals and allows the installer to detect edits. If a managed file has drifted, inspect it and preserve the user's changes before retrying.
-
-### Sol-led Nexus Core
+### Optional model default
 
 Paid Codex users with GPT-6.2 Sol in the model picker can add `--sol-core` during setup. It sets Sol High for new sessions at that scope and tracks both settings for rollback. The app can override the default in a chat. `--reset-model` returns workflow-owned settings to their previous values, preserving later user edits. The Free preset uses the model supplied by the client.
 
-### Optional terminal commands
+### Terminal install
 
 Run these from the tagged clone. Substitute your actual project path and plan. Ordinary tasks need no terminal commands.
 
 ```sh
-python3 install.py install --scope global --mode plus --sol-core
+git clone --branch v2.2.0 https://github.com/Shultsie18/xenon-taskflow.git
+cd xenon-taskflow
+python3 install.py install --scope global --mode plus --keep-model
 python3 install.py status --scope global
+python3 install.py install --scope global --keep-model  # upgrade and retain settings
 python3 install.py install --scope workspace --workspace /path/to/project --mode pro
 python3 install.py status --scope workspace --workspace /path/to/project
 python3 install.py uninstall --scope workspace --workspace /path/to/project

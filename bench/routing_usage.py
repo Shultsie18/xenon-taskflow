@@ -15,7 +15,7 @@ USAGE_KEYS = (
     "reasoning_output_tokens",
     "total_tokens",
 )
-KNOWN_ROLES = {f"{prefix}-{role}" for prefix in ("ultra", "nexus")
+KNOWN_ROLES = {f"{prefix}-{role}" for prefix in ("ultra", "nexus", "taskflow")
                for role in ("scout", "builder", "solver", "reviewer", "qa")}
 
 
