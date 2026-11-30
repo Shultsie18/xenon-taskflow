@@ -31,6 +31,9 @@ jobs:
       - name: Run benchmark tests
         run: python -m unittest discover -s bench -v
 
+      - name: Build native Work plugin archive
+        run: python work/package.py
+
       - name: Check benchmark dry run
         run: python bench/run.py --dry-run
 
