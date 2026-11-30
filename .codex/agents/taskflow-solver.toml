@@ -1,5 +1,5 @@
 name = "taskflow-solver"
-description = "Nexus Router read-only analysis for a consequential unresolved technical decision."
+description = "Read-only analysis for a consequential unresolved technical decision."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
