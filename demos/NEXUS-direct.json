@@ -1,0 +1,81 @@
+{
+  "client": "codex-cli 0.171.0-alpha.13.2",
+  "route": "direct",
+  "product_version": "2.0.0",
+  "task_prompt_sha256": "ccabd7d761cfa01330f99f8a5874388d9eb521e01ba5f2f6f7db4b7f1a25e4a6",
+  "fixture_sha256": "7b50dfb9642a4804920a46e29ba9f0e216089702b1d23af5522c271eb524ab14",
+  "policy_sha256": {
+    "fixture": "5e024f4aaf8ca4c217d00f02f86064b46fba585e766bbde0f3ed88cb6bd2375a"
+  },
+  "artifact_sha256": "224b87afa92dd0bc2cc41981bfb94c442791accff8bb0fa156b21b9b6e9265c8",
+  "artifact_checks": {
+    "team_totals.scope": true,
+    "team_totals.readme_preserved": true,
+    "team_totals.test_edit": true,
+    "team_totals.independent_oracle": true,
+    "team_totals.original_tests": true,
+    "team_totals.submitted_tests": true,
+    "item_windows.scope": true,
+    "item_windows.readme_preserved": true,
+    "item_windows.test_edit": true,
+    "item_windows.independent_oracle": true,
+    "item_windows.original_tests": true,
+    "item_windows.submitted_tests": true,
+    "workspace_scope": true
+  },
+  "artifact_accepted": true,
+  "route_checks": {
+    "models_and_roles": true
+  },
+  "accepted": true,
+  "elapsed_seconds": 37.479,
+  "max_parallel_workers": 0,
+  "builder_overlap_seconds": null,
+  "sessions": [
+    {
+      "role": "root",
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "usage": {
+        "input_tokens": 116992,
+        "cached_input_tokens": 105088,
+        "output_tokens": 1204,
+        "reasoning_output_tokens": 28,
+        "total_tokens": 118196
+      },
+      "responses": 7,
+      "task_name": "/root",
+      "sandbox_modes": [
+        "workspace-write"
+      ],
+      "start_offset_seconds": 0.0,
+      "end_offset_seconds": 35.577
+    }
+  ],
+  "usage_complete": true,
+  "telemetry_issues": [],
+  "error": null,
+  "estimated_standard_credits": 1.15892,
+  "standard_rates": {
+    "source": "https://learn.chatgpt.com/docs/pricing#token-rates",
+    "models": {
+      "gpt-6.2-astra": {
+        "input": 200,
+        "cached_input": 10,
+        "output": 1000
+      },
+      "gpt-6.2-sol": {
+        "input": 50,
+        "cached_input": 2.5,
+        "output": 250
+      },
+      "gpt-6-luna": {
+        "input": 2.5,
+        "cached_input": 0.25,
+        "output": 12.5
+      }
+    },
+    "unit": "credits per million tokens"
+  },
+  "answer": "Fixed both utilities and ran both test suites.\n\n- `team_totals` now trims and case-folds team names, sums valid counts, and skips invalid events without modifying the input dictionaries. The regression test covers single-pass input, Unicode case-folding, invalid values, and input preservation. All 4 tests passed.\n- `item_windows` now accepts single-pass iterables, includes a final partial window, and rejects invalid sizes before consuming input. The regression tests cover those cases and empty input. All 3 tests passed."
+}

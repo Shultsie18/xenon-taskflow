@@ -1,14 +1,12 @@
 ---
 name: ultra-optimized
-description: Select and evaluate Codex task routes, model effort, and independent verification.
+description: Apply the installed Xenon Nexus plan to choose direct work, bounded discovery or parallel agents, with independent review when warranted.
 ---
 
-# Ultra-Optimized Codex
+# Xenon Nexus for Ultra-Optimized Codex
 
-Answer routine questions in the current session. For substantive work, use the selector command in the applicable AGENTS instructions. Run it once per task unless the scope changes materially. A route supplied by the fresh-session launcher already includes the decision. Classify release-critical work by its consequences even when the edit is small.
+Use the Nexus plan in the effective AGENTS instructions. Nexus Core is the current session and owns acceptance and integration. Nexus Router selects direct work, bounded discovery or a Nexus Swarm. With no installed plan, work directly using the current model and targeted checks.
 
-The installed [selector](scripts/selector.py) also supports `routine-question` for external callers choosing a fresh session. Use `--closed-answer` only for the measured integer-answer question type. Use `select --help` for input options and `launch --help` to start a fresh CLI session from a terminal. Ordinary chats keep their current root. Apply feasible worker and verification steps there and disclose material differences. Configure the evidence directory with `ULTRA_ROUTING_EVIDENCE` and its matching host ID with `ULTRA_ROUTING_HOST`. Use measurements from the same client and task class.
+Use the request, dependencies and consequences to choose a route. Send each Swarm agent one outcome with exact ownership, relevant context, checks and stop conditions. Parallelize ready, independent work within host limits and integrate before starting dependent work.
 
-A worker gets one decision or deliverable, ownership boundaries and a check. Start independent packages together and collect their results once. Use a fresh context with just the required facts where supported. An unavailable worker leaves mandatory independent sign-off pending.
-
-For workflow experiments, read [the evaluation guide](references/evaluation.md). Count root, workers, reviews, failures and repairs through independently verified completion.
+Nexus Verify uses the integrated result as review evidence. Use Sol Medium for focused independent review and Astra High for consequential QA where supported. Fix material findings and rerun affected checks. When required independent review cannot run, report sign-off pending.

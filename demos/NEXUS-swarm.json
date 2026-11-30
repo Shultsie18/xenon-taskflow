@@ -1,0 +1,137 @@
+{
+  "client": "codex-cli 0.171.0-alpha.13.2",
+  "route": "nexus",
+  "product_version": "2.0.0",
+  "task_prompt_sha256": "ccabd7d761cfa01330f99f8a5874388d9eb521e01ba5f2f6f7db4b7f1a25e4a6",
+  "fixture_sha256": "7b50dfb9642a4804920a46e29ba9f0e216089702b1d23af5522c271eb524ab14",
+  "policy_sha256": {
+    "global": "415b9c9de67f68eda22ebcbac8fe930997bb9093a0bf0bb9c2627c7fa5aff235"
+  },
+  "artifact_sha256": "16bfc74baadecb472a35810c58b147bf629ac82bafede78273ac57c7f447c87b",
+  "artifact_checks": {
+    "team_totals.scope": true,
+    "team_totals.readme_preserved": true,
+    "team_totals.unchanged_support_files": true,
+    "team_totals.test_edit": true,
+    "team_totals.independent_oracle": true,
+    "team_totals.original_tests": true,
+    "team_totals.submitted_tests": true,
+    "item_windows.scope": true,
+    "item_windows.readme_preserved": true,
+    "item_windows.unchanged_support_files": true,
+    "item_windows.test_edit": true,
+    "item_windows.independent_oracle": true,
+    "item_windows.original_tests": true,
+    "item_windows.submitted_tests": true,
+    "workspace_scope": true,
+    "workspace_policy_preserved": true
+  },
+  "artifact_accepted": true,
+  "route_checks": {
+    "models_and_roles": true,
+    "parallel_builders": true,
+    "named_builders": true
+  },
+  "accepted": true,
+  "elapsed_seconds": 71.514,
+  "max_parallel_workers": 2,
+  "builder_overlap_seconds": 32.634,
+  "sessions": [
+    {
+      "role": "root",
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "usage": {
+        "input_tokens": 292242,
+        "cached_input_tokens": 240384,
+        "output_tokens": 1244,
+        "reasoning_output_tokens": 76,
+        "total_tokens": 293486
+      },
+      "responses": 15,
+      "task_name": "/root",
+      "sandbox_modes": [
+        "workspace-write"
+      ],
+      "start_offset_seconds": 0.0,
+      "end_offset_seconds": 69.84
+    },
+    {
+      "role": "ultra-builder",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "task_name": "/root/item_windows",
+      "sandbox_modes": [
+        "workspace-write"
+      ],
+      "start_offset_seconds": 19.719,
+      "end_offset_seconds": 52.353
+    },
+    {
+      "role": "ultra-builder",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "task_name": "/root/team_totals",
+      "sandbox_modes": [
+        "workspace-write"
+      ],
+      "start_offset_seconds": 15.547,
+      "end_offset_seconds": 61.039
+    }
+  ],
+  "usage_complete": true,
+  "telemetry_issues": [],
+  "error": null,
+  "estimated_standard_credits": 3.699994,
+  "standard_rates": {
+    "source": "https://learn.chatgpt.com/docs/pricing#token-rates",
+    "models": {
+      "gpt-6.2-astra": {
+        "input": 200,
+        "cached_input": 10,
+        "output": 1000
+      },
+      "gpt-6.2-sol": {
+        "input": 50,
+        "cached_input": 2.5,
+        "output": 250
+      },
+      "gpt-6-luna": {
+        "input": 2.5,
+        "cached_input": 0.25,
+        "output": 12.5
+      }
+    },
+    "unit": "credits per million tokens"
+  },
+  "answer": "Fixed both utilities and added regression coverage to their existing test files.\n\n- `team_totals` now trims and case-folds team names, sums valid counts in one pass, and skips invalid events without modifying the input dictionaries. All 4 tests passed.\n- `item_windows` now accepts single-pass iterables, keeps the final partial window, and rejects invalid sizes before consuming input. All 5 tests passed, including coverage for sizes larger than the platform\u2019s index limit.",
+  "child_usage_records": [
+    {
+      "role": "ultra-builder",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "responses": 9,
+      "usage": {
+        "input_tokens": 144363,
+        "cached_input_tokens": 108800,
+        "output_tokens": 1851,
+        "reasoning_output_tokens": 407,
+        "total_tokens": 146214
+      }
+    },
+    {
+      "role": "ultra-builder",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "responses": 8,
+      "usage": {
+        "input_tokens": 124995,
+        "cached_input_tokens": 121088,
+        "output_tokens": 1268,
+        "reasoning_output_tokens": 216,
+        "total_tokens": 126263
+      }
+    }
+  ],
+  "child_usage_attribution": "Usage is complete for both builders. The live harness did not prove which builder name belongs to each usage record."
+}

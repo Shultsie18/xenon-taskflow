@@ -1,9 +1,9 @@
 name = "ultra-scout"
-description = "Read-only scout for one bounded uncertainty that can change the task plan."
+description = "Nexus Router read-only discovery for one uncertainty that can change the plan."
 model = "gpt-6-luna"
 model_reasoning_effort = "high"
 developer_instructions = """
-Answer the assigned read-only question with targeted inspection. Reuse supplied evidence. Return the finding, exact source and any uncertainty that changes the decision.
+Answer the assigned read-only question within its scope. Reuse supplied evidence. Return the finding, exact source and any uncertainty that changes the decision. Return control to Nexus Core when you need broader scope.
 """
 
 [skills]

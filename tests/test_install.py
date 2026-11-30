@@ -2,9 +2,6 @@ import contextlib
 import io
 import json
 import os
-import shlex
-import subprocess
-import sys
 import stat
 from pathlib import Path
 import tempfile
@@ -16,73 +13,110 @@ import install
 
 
 class InstallerTests(unittest.TestCase):
-    def test_free_uses_luna_and_stays_free_on_update(self):
-        self.assertEqual(self.run_cli('install', 'workspace', '--mode', 'free'), 0)
+    def test_fresh_default_is_free_and_keeps_client_defaults(self):
         self.assertEqual(self.run_cli('install', 'workspace'), 0)
-        config = tomllib.loads((self.workspace / '.codex/config.toml').read_text())
-        self.assertEqual(config, {'model': 'gpt-6-luna', 'model_reasoning_effort': 'high'})
-        self.assertIn('Route — Free', (self.workspace / 'AGENTS.md').read_text())
+        self.assertEqual(self.run_cli('install', 'workspace'), 0)
+        self.assertEqual(self.status('workspace')['mode'], 'free')
+        self.assertFalse((self.workspace / '.codex/config.toml').exists())
         self.assertFalse((self.workspace / '.codex/agents/ultra-qa.toml').exists())
         self.assertEqual(self.run_cli('uninstall', 'workspace'), 0)
 
-    def test_paid_policy_runs_the_installed_selector_from_another_directory(self):
+    def test_native_plans_and_scopes_without_selector_or_model_pin(self):
         self.workspace = self.workspace / "project's work"
         self.workspace.mkdir()
         for scope in ('workspace', 'global'):
-            with self.subTest(scope=scope):
-                self.assertEqual(self.run_cli('install', scope), 0)
-                status = self.status(scope)
-                self.assertTrue(status['adaptive_router_ready'])
-                self.assertTrue(status['qa_profile_ready'])
-                self.assertEqual(status['managed_file_drift'], [])
-                policy = (Path(status['base']) / 'AGENTS.md').read_text()
-                command = next(line.strip('`') for line in policy.splitlines() if line.startswith('`python3 '))
-                args = shlex.split(command.replace('CLASS', 'small-edit'))
-                self.assertEqual(args[1], status['selector_path'])
-                output = subprocess.check_output([sys.executable, *args[1:]], cwd=self.temp.name,
-                                                 env={'PATH': os.defpath}, text=True)
-                self.assertIsInstance(json.loads(output), dict)
-                self.assertEqual(self.run_cli('uninstall', scope), 0)
-                self.assertFalse(Path(status['selector_path']).exists())
+            for plan in ('free', 'plus', 'pro'):
+                with self.subTest(scope=scope, plan=plan):
+                    self.assertEqual(self.run_cli('install', scope, '--mode', plan), 0)
+                    status = self.status(scope)
+                    self.assertEqual(status['managed_file_drift'], [])
+                    self.assertTrue(status['native_policy_ready_at_scope'])
+                    self.assertTrue(status['native_skill_intact'])
+                    self.assertEqual(status['qa_profile_ready'], plan != 'free')
+                    self.assertFalse(status['adaptive_router_ready'])
+                    self.assertIsNone(status['selector_path'])
+                    base = Path(status['base'])
+                    policy = (base / 'AGENTS.md').read_text()
+                    self.assertIn(f'## {plan.capitalize()} plan', policy)
+                    self.assertNotIn('selector.py', policy)
+                    config_dir = base if scope == 'global' else base / '.codex'
+                    self.assertFalse((config_dir / 'config.toml').exists())
+                    self.assertEqual(self.run_cli('uninstall', scope), 0)
+                    self.assertFalse((base / 'AGENTS.md').exists())
 
-    def test_status_detects_selector_and_catalog_drift_and_refuses_partial_upgrade(self):
+    def test_legacy_paid_migration_retires_selector_and_preserves_unmanaged_evidence(self):
+        agent = self.home / 'AGENTS.md'
+        config = self.home / 'config.toml'
+        skill = self.home / 'skills/ultra-optimized'
+        selector = skill / 'scripts/selector.py'
+        selector.parent.mkdir(parents=True)
+        evidence = selector.with_name('private.json')
+        evidence.write_bytes(b'[]')
+        selector.write_bytes(b'legacy selector')
+        suffix = install.BEGIN + '\nlegacy route\n' + install.END + '\n'
+        agent.write_text('my rule\n' + suffix)
+        config.write_text('model = "gpt-6.2-astra"\nmodel_reasoning_effort = "medium"\n')
+        state = {
+            'scope': 'global', 'version': '1.4.0', 'base': str(self.home.resolve()), 'mode': 'plus-pro',
+            'config': str(config.resolve()), 'agent': str(agent.resolve()), 'suffix': suffix,
+            'agent_existed': True, 'config_existed': True, 'files': {str(selector.resolve()): {
+                'original': None, 'installed': install.digest(selector.read_bytes())}},
+            'config_entries': {
+                'model': {'new': 'model = "gpt-6.2-astra"\n', 'old': 'model = "user"\n'},
+                'model_reasoning_effort': {'new': 'model_reasoning_effort = "low"\n', 'old': None}},
+        }
+        (self.home / '.ultra-optimized-install.json').write_text(json.dumps(state))
+        self.assertFalse(self.status()['native_policy_ready_at_scope'])
         self.assertEqual(self.run_cli('install'), 0)
+        self.assertEqual(self.status()['mode'], 'plus')
+        self.assertTrue(self.status()['qa_profile_ready'])
+        self.assertIn('## Plus plan', agent.read_text())
+        self.assertFalse(selector.exists())
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertEqual(evidence.read_bytes(), b'[]')
+        self.assertEqual(agent.read_text(), 'my rule\n')
+        self.assertEqual(config.read_text(), 'model = "user"\nmodel_reasoning_effort = "medium"\n')
+
+    def test_sol_core_persists_on_paid_upgrade_and_is_reversible(self):
+        config = self.home / 'config.toml'
+        original = b'model = "my-model"\nmodel_reasoning_effort = "medium"\n[agents]\nenabled = false\n'
+        config.write_bytes(original)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'free', '--sol-core'), 1)
+        self.assertEqual(config.read_bytes(), original)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus', '--sol-core'), 0)
+        self.assertEqual(self.run_cli('install'), 0)
+        settings = tomllib.loads(config.read_text())
+        self.assertEqual((settings['model'], settings['model_reasoning_effort']), ('gpt-6.2-sol', 'high'))
+        self.assertIs(settings['agents']['enabled'], False)
+        self.assertTrue(self.status()['sol_core_configured_at_scope'])
+        self.assertEqual(self.run_cli('install', 'global', '--keep-model'), 0)
+        self.assertTrue(self.status()['sol_core_configured_at_scope'])
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
+        self.assertEqual(config.read_bytes(), original)
+        self.assertFalse(self.status()['sol_core_configured_at_scope'])
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'pro', '--sol-core'), 0)
+        config.write_text(config.read_text().replace('"high"', '"xhigh"'))
+        self.assertFalse(self.status()['sol_core_configured_at_scope'])
+        self.assertEqual(self.run_cli('install', 'global', '--reset-model'), 0)
+        self.assertEqual(self.run_cli('uninstall'), 0)
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'my-model')
+        self.assertEqual(tomllib.loads(config.read_text())['model_reasoning_effort'], 'xhigh')
+
+    def test_status_detects_skill_and_profile_drift_and_refuses_upgrade(self):
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'pro'), 0)
+        skill = self.home / 'skills/ultra-optimized/SKILL.md'
+        qa = self.home / 'agents/ultra-qa.toml'
+        skill.unlink()
+        qa.write_text('local edits')
         status = self.status()
-        selector = Path(status['selector_path'])
-        routes = selector.with_name('routes.json')
-        routes.unlink()
-        selector.write_text('local edits')
-        status = self.status()
-        self.assertEqual(status['managed_file_drift'], sorted(map(str, (selector, routes))))
-        self.assertFalse(status['adaptive_router_ready'])
-        self.assertTrue(status['qa_profile_ready'])
+        self.assertEqual(status['managed_file_drift'], sorted(str(p.resolve()) for p in (skill, qa)))
+        self.assertFalse(status['native_skill_intact'])
+        self.assertFalse(status['qa_profile_ready'])
         self.assertEqual(self.run_cli('install'), 1)
         self.assertEqual(self.run_cli('uninstall'), 1)
-        self.assertEqual(selector.read_text(), 'local edits')
+        self.assertEqual(qa.read_text(), 'local edits')
 
-    def test_upgrade_adds_router_and_free_preserves_unmanaged_evidence(self):
-        prior_skill_files = tuple(path for path in install.SKILL_FILES if path.parts[0] != 'scripts')
-        with mock.patch.object(install, 'SKILL_FILES', prior_skill_files):
-            self.assertEqual(self.run_cli('install'), 0)
-        self.assertFalse(self.status()['adaptive_router_ready'])
-        self.assertEqual(self.run_cli('install'), 0)
-        status = self.status()
-        self.assertTrue(status['adaptive_router_ready'])
-        selector = Path(status['selector_path'])
-        evidence = selector.parent / 'private-evidence'
-        evidence.mkdir()
-        trials = evidence / 'trials.json'
-        trials.write_text('[]')
-        self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
-        status = self.status()
-        self.assertIsNone(status['selector_path'])
-        self.assertFalse(status['adaptive_router_ready'])
-        self.assertFalse(status['qa_profile_ready'])
-        self.assertEqual(self.run_cli('uninstall'), 0)
-        self.assertFalse(selector.exists())
-        self.assertEqual(trials.read_text(), '[]')
-
-    def test_partial_router_install_rolls_back_preexisting_files_and_model(self):
+    def test_partial_paid_install_rolls_back_preexisting_files_and_model(self):
         agent = self.home / 'AGENTS.md'
         config = self.home / 'config.toml'
         agent.write_text('keep my instructions\n')
@@ -96,7 +130,7 @@ class InstallerTests(unittest.TestCase):
             write(path, data, mode)
 
         with mock.patch.object(install, 'write', side_effect=fail_config):
-            self.assertEqual(self.run_cli('install'), 1)
+            self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus', '--root-model', 'chosen'), 1)
         self.assertEqual({f: f.read_bytes() for f in prior}, prior)
         self.assertFalse(self.status()['installed'])
         self.assertFalse(any(p.is_file() for p in (self.home / 'skills').rglob('*')))
@@ -112,7 +146,7 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue())['policy_active_at_scope'], not blocked)
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro'), 0)
         self.assertFalse((self.home / 'AGENTS.md').exists())
-        self.assertIn('Ultra-Optimized Codex Route', (self.home / 'AGENTS.override.md').read_text())
+        self.assertIn('Xenon Nexus', (self.home / 'AGENTS.override.md').read_text())
         self.assertEqual(self.run_cli('uninstall'), 0)
         self.assertEqual((self.home / 'AGENTS.override.md').read_text(), 'Different instructions\n')
 
@@ -129,11 +163,11 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.run_cli('install'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['agents'], {'enabled': False})
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
-        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6-luna')
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'original')
         self.assertEqual(tomllib.loads(config.read_text())['agents']['max_threads'], 1)
         self.assertFalse((roles / 'ultra-qa.toml').exists())
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro', '--use-host-agent-limit'), 0)
-        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-astra')
+        self.assertEqual(tomllib.loads(config.read_text())['model'], 'original')
         self.assertEqual(self.run_cli('uninstall'), 0)
         self.assertEqual(config.read_text(), baseline)
         self.assertEqual(list(roles.iterdir()), [roles / 'team.toml'])
@@ -151,7 +185,7 @@ class InstallerTests(unittest.TestCase):
         config = self.home / 'config.toml'
         original = 'model = "original"\nmodel_reasoning_effort = "medium"\n'
         config.write_text(original)
-        self.assertEqual(self.run_cli('install', 'global', '--root-model', 'gpt-6.2-sol'), 0)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus', '--root-model', 'gpt-6.2-sol'), 0)
         self.assertEqual(self.run_cli('install', 'global', '--keep-model'), 0)
         self.assertEqual(self.run_cli('install'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-sol')
@@ -161,7 +195,7 @@ class InstallerTests(unittest.TestCase):
     def test_keep_model_never_adopts_model_text_inside_a_string(self):
         config = self.home / 'config.toml'
         config.write_text('model = "original"\n')
-        self.assertEqual(self.run_cli('install', 'global', '--root-model', 'gpt-6.2-sol'), 0)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus', '--root-model', 'gpt-6.2-sol'), 0)
         edited = 'developer_instructions = """\nmodel = "gpt-6.2-sol"\n"""\n'
         config.write_text(edited)
         self.assertEqual(self.run_cli('install', 'global', '--keep-model'), 0)
@@ -170,25 +204,25 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(config.read_text(), edited)
 
     def test_paid_sol_override_persists_until_mode_switch(self):
-        self.assertEqual(self.run_cli('install', 'global', '--root-model', 'gpt-6.2-sol'), 0)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus', '--root-model', 'gpt-6.2-sol'), 0)
         self.assertEqual(self.run_cli('install'), 0)
         config = self.home / 'config.toml'
         self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-sol')
         self.assertEqual(self.run_cli('install', 'global', '--reset-model'), 0)
-        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-astra')
+        self.assertFalse(config.exists())
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro'), 0)
-        self.assertEqual(tomllib.loads(config.read_text())['model'], 'gpt-6.2-astra')
+        self.assertFalse(config.exists())
 
     def test_complex_or_drifted_limits_are_not_overwritten(self):
         config = self.home / 'config.toml'
         original = 'agents = { max_threads = 1, enabled = true }\n'
         config.write_text(original)
-        self.assertEqual(self.run_cli('install', 'global', '--use-host-agent-limit'), 1)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus', '--use-host-agent-limit'), 1)
         self.assertEqual(config.read_text(), original)
         self.assertFalse((self.home / 'AGENTS.md').exists())
         config.write_text('[agents]\nmax_threads = 1\n')
-        self.assertEqual(self.run_cli('install', 'global', '--use-host-agent-limit'), 0)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus', '--use-host-agent-limit'), 0)
         with config.open('a') as stream:
             stream.write('max_threads = 2\n')
         self.assertEqual(self.run_cli('uninstall'), 1)
@@ -198,14 +232,13 @@ class InstallerTests(unittest.TestCase):
         config = self.home / 'config.toml'
         original = 'model = "original"\nmodel_reasoning_effort = "medium"\n'
         config.write_text(original)
-        self.assertEqual(self.run_cli('install'), 0)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'pro', '--root-model', 'chosen'), 0)
         edited = 'model_reasoning_effort = "high"\n[agents]\nmax_threads = 7\n'
         config.write_text(edited)
         self.assertEqual(self.run_cli('install'), 1)
         self.assertEqual(config.read_text(), edited)
         self.assertEqual(self.run_cli('install', 'global', '--reset-model'), 0)
-        self.assertIn('model = "gpt-6.2-astra"', config.read_text())
-        self.assertIn('model_reasoning_effort = "low"', config.read_text())
+        self.assertEqual(config.read_text(), edited)
         self.assertEqual(self.run_cli('uninstall'), 0)
         self.assertEqual(config.read_text(), edited)
 
@@ -234,7 +267,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.run_cli('install'), 0)
         self.assertEqual((self.home / 'AGENTS.md').read_bytes(), first)
         self.assertIn('max_threads = 12', (self.home / 'config.toml').read_text())
-        self.assertIn('model = "gpt-6.2-astra"', (self.home / 'config.toml').read_text())
+        self.assertEqual((self.home / 'config.toml').read_text(), original_config)
         with (self.home / 'AGENTS.md').open('a') as f:
             f.write('later rule\n')
         self.assertEqual(self.run_cli('uninstall'), 0)
@@ -311,7 +344,7 @@ class InstallerTests(unittest.TestCase):
         path = self.home / 'agents/ultra-builder.toml'
         path.parent.mkdir()
         path.write_text('private')
-        self.assertEqual(self.run_cli('install'), 1)
+        self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus'), 1)
         self.assertFalse((self.home / '.ultra-optimized-install.json').exists())
         self.assertFalse((self.home / 'AGENTS.md').exists())
         self.assertEqual(path.read_text(), 'private')

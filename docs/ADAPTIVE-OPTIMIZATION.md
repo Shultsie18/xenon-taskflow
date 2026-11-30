@@ -1,10 +1,10 @@
-# Adaptive paid routing
+# Advanced CLI evidence tools
 
-The paid skill ships a Python selector, a candidate manifest, sanitized trial rows, and their rate card. A fresh CLI launch evaluates these inputs for the requested task and pins the selected root model and reasoning effort. In an existing chat, the root classifies substantive work and applies the compatible execution and review instructions. The selector cannot change a running chat's model. Free installation keeps its separate Luna policy.
+The v1.4 selector, manifest and records remain available for reproducing the historical CLI experiments. App users should use the [native setup](../README.md).
 
 ## Select and launch
 
-Run these from the repository root. Installation also puts the script and its evidence together under the installed skill. The installer writes the selector's actual path into the applicable AGENTS instructions.
+These optional commands run from the repository root. App installs use native instructions.
 
 ```sh
 selector=.agents/skills/ultra-optimized/scripts/selector.py
@@ -41,7 +41,7 @@ python3 bench/report.py
 python3 -m unittest discover -s bench -p 'test_optimize.py' -v
 ```
 
-The evaluator and the installed selector use the same implementation and manifest. Read `classes[task].comparisons` for the acceptance and savings decision and `observed_costs` for all supplied routes, including runs outside the class policy. A CLI choice considers only candidates allowed for that class and the current work. For a nonlaunch preview supply `--host ID` or `ULTRA_ROUTING_HOST` to identify the measured client. An unknown host retains the policy fallback.
+The evaluator and the repository selector use the same implementation and manifest. Read `classes[task].comparisons` for the acceptance and savings decision and `observed_costs` for all supplied routes, including runs outside the class policy. A CLI choice considers only candidates allowed for that class and the current work. For a nonlaunch preview supply `--host ID` or `ULTRA_ROUTING_HOST` to identify the measured client. An unknown host retains the policy fallback.
 
 Use `--trials PATH --rates PATH` to read explicit inputs, or `--evidence-dir DIR` to read `DIR/trials.json` and `DIR/rates.json`. The environment variable `ULTRA_ROUTING_EVIDENCE` also specifies the directory. Keep local evidence outside the installed skill so upgrades preserve it. Without overrides the selector reads its bundled evidence. Malformed input files produce an error.
 

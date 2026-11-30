@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reversible, conservative installer for the ultra-optimized Codex bundle."""
+"""Reversible, conservative installer for Xenon Nexus in Codex."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shlex
 import sys
 import tempfile
 import tomllib
@@ -20,15 +19,13 @@ import tomllib
 ROOT = Path(__file__).resolve().parent
 BEGIN = '<!-- ultra-optimized-install:start -->'
 END = '<!-- ultra-optimized-install:end -->'
-MODES = {
-    'free': ('gpt-6-luna', 'high', 'AGENTS.free.md'),
-    'plus-pro': ('gpt-6.2-astra', 'low', 'AGENTS.md'),
-}
+MODES = ('free', 'plus', 'pro', 'plus-pro')
+SOL_CORE = 'gpt-6.2-sol'
 SKILL_SOURCE = Path('.agents/skills/ultra-optimized')
 SELECTOR = Path('scripts/selector.py')
 ROUTER_FILES = (SELECTOR, Path('scripts/routes.json'), Path('scripts/evidence/trials.json'),
                 Path('scripts/evidence/rates.json'))
-SKILL_FILES = (Path('SKILL.md'), Path('references/evaluation.md'), *ROUTER_FILES)
+SKILL_FILES = (Path('SKILL.md'),)
 PROFILES = ('ultra-builder', 'ultra-qa', 'ultra-reviewer', 'ultra-scout', 'ultra-solver')
 AGENT_LIMITS = ('max_concurrent_threads_per_session', 'max_threads')
 READS: dict[Path, tuple[bytes | None, int | None]] | None = None
@@ -238,9 +235,9 @@ def policy_active(base: Path, state: dict) -> bool:
 
 
 def source_files(scope: str, skill_dir: Path, base: Path, mode: str) -> dict[Path, bytes]:
-    if mode == 'free':
-        return {}
     dest = {skill_dir / name: (ROOT / SKILL_SOURCE / name).read_bytes() for name in SKILL_FILES}
+    if mode == 'free':
+        return dest
     agents = base / ('agents' if scope == 'global' else '.codex/agents')
     for role in PROFILES:
         profile = f'{role}.toml'
@@ -249,6 +246,8 @@ def source_files(scope: str, skill_dir: Path, base: Path, mode: str) -> dict[Pat
 
 
 def validate_state(state: dict, scope: str, base: Path, config_path: Path, skill_dir: Path) -> None:
+    if state.get('schema', 1) not in (1, 2):
+        raise ValueError('unsupported installation state version')
     if state.get('scope') != scope or state.get('base') != str(base):
         raise ValueError('installation state belongs to a different target')
     if state.get('config') != str(config_path):
@@ -269,25 +268,30 @@ def validate_state(state: dict, scope: str, base: Path, config_path: Path, skill
 
 def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, reset_model: bool = False,
                  mode: str | None = None, host_agent_limit: bool | None = None,
-                 root_model: str | None = None) -> tuple[dict, dict[Path, bytes | None], Path]:
+                 root_model: str | None = None, sol_core: bool = False) -> tuple[dict, dict[Path, bytes | None], Path]:
     base, state_path, config_path, skill_dir = targets(scope, home, workspace)
     state_bytes = read(state_path)
     old_state = json.loads(state_bytes) if state_bytes else {}
     if old_state:
         validate_state(old_state, scope, base, config_path, skill_dir)
-    previous_mode = old_state.get('mode', 'plus-pro')
+    previous_mode = old_state.get('mode', 'plus-pro') if old_state else 'free'
+    previous_mode = 'plus' if previous_mode == 'plus-pro' else previous_mode
     mode = mode or previous_mode
-    if root_model and mode != 'plus-pro':
-        raise ValueError('--root-model is only available in plus-pro mode')
+    mode = 'plus' if mode == 'plus-pro' else mode
+    if mode not in ('free', 'plus', 'pro'):
+        raise ValueError(f'unknown installation plan: {mode}')
+    if sol_core:
+        root_model = SOL_CORE
+    if root_model and (mode == 'free' or not re.fullmatch(r'[A-Za-z0-9._-]+', root_model)):
+        raise ValueError('--root-model requires a paid plan and a valid model ID from your client')
     if host_agent_limit is None:
         host_agent_limit = old_state.get('host_agent_limit', False) if mode == previous_mode else False
-    if host_agent_limit and mode != 'plus-pro':
-        raise ValueError('--use-host-agent-limit requires plus-pro mode')
-    default_model, effort, policy = MODES[mode]
-    if root_model is None and not reset_model and mode == previous_mode:
+    if host_agent_limit and mode == 'free':
+        raise ValueError('--use-host-agent-limit requires a paid plan')
+    if root_model is None and not (keep_model or reset_model) and mode == previous_mode:
         root_model = old_state.get('root_model')
-    if not reset_model and mode == previous_mode and old_state and not root_model:
-        keep_model = keep_model or old_state.get('keep_model', not old_state['config_entries'])
+        sol_core = old_state.get('sol_core', False)
+        keep_model = old_state.get('keep_model', False)
     agent_path = base / ('AGENTS.override.md' if (base / 'AGENTS.override.md').exists() else 'AGENTS.md')
     changes: dict[Path, bytes | None] = {}
     files = {}
@@ -332,11 +336,10 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
             agent_existed = old_state.get('agent_existed', agent_existed)
     else:
         old_agent = read(agent_path)
-    policy_path = ROOT / 'payload' / policy
-    block = policy_path.read_text()
-    if mode == 'plus-pro':
-        block = block.replace(str(SKILL_SOURCE / SELECTOR), shlex.quote(str(skill_dir / SELECTOR)))
-    if agent_path.resolve() == policy_path.resolve():
+    payload = ROOT / 'payload'
+    policy_paths = (payload / 'AGENTS.md', payload / f'AGENTS.{mode}.md')
+    block = '\n'.join(path.read_text(encoding='utf-8') for path in policy_paths)
+    if agent_path.resolve() in policy_paths:
         raise ValueError('AGENTS source collision')
     changes[agent_path], suffix = agent_add(old_agent, block.encode())
     original_config = read(config_path)
@@ -344,10 +347,16 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
     previous_entries = old_state.get('config_entries', {})
     if keep_model:
         new_config, entries = current_config, unchanged_model_entries(current_config, previous_entries)
+        sol_core = mode != 'free' and bool(old_state.get('sol_core')) and entries.keys() >= {'model', 'model_reasoning_effort'}
     else:
-        current_config = config_remove(current_config, previous_entries, retain_edited_keys=reset_model)
-        model_settings = {'model': root_model or default_model, 'model_reasoning_effort': effort}
-        new_config, entries = config_edit(current_config, model_settings)
+        # Return legacy fixed defaults to the user's prior configuration. Preserve
+        # later picker edits when releasing the workflow's ownership of a key.
+        current_config = config_remove(current_config, previous_entries,
+                                       retain_edited_keys=reset_model or root_model is None)
+        settings = {'model': root_model} if root_model else {}
+        if sol_core:
+            settings['model_reasoning_effort'] = 'high'
+        new_config, entries = config_edit(current_config, settings)
     limit_entries = {}
     if host_agent_limit:
         new_config, limit_entries = edit_agent_limits(new_config)
@@ -357,11 +366,13 @@ def plan_install(scope: str, home: Path, workspace: Path, keep_model: bool, rese
         changes[config_path] = new_config
     state = {
         'agent_existed': agent_existed,
+        'schema': 2,
         'config_existed': old_state.get('config_existed', original_config is not None),
         'version': (ROOT / 'VERSION').read_text().strip(),
         'scope': scope, 'base': str(base), 'mode': mode,
         'root_model': None if keep_model else root_model,
         'keep_model': keep_model,
+        'sol_core': sol_core,
         'host_agent_limit': host_agent_limit, 'agent_limit_entries': limit_entries,
         'agent': str(agent_path), 'suffix': suffix, 'config': str(config_path),
         'config_entries': entries, 'files': files, 'retired_modes': retired_modes,
@@ -380,7 +391,7 @@ def installation_status(scope: str, home: Path, workspace: Path) -> dict:
     expected = {name: item['installed'] for name, item in state.get('files', {}).items()}
     # Checkout-owned sources are observed for self-installs but never removed.
     if scope == 'workspace' and state.get('checkout_files'):
-        known = {skill_dir / filename for filename in SKILL_FILES}
+        known = {skill_dir / filename for filename in (*SKILL_FILES, *ROUTER_FILES, Path('references/evaluation.md'))}
         known.update(base / '.codex/agents' / f'{role}.toml' for role in PROFILES)
         for path in known:
             if str(path) in state['checkout_files']:
@@ -394,13 +405,21 @@ def installation_status(scope: str, home: Path, workspace: Path) -> dict:
     intact = expected.keys() - set(drift)
     selector = skill_dir / SELECTOR
     qa = config_path.parent / 'agents/ultra-qa.toml'
+    policy_visible = policy_active(base, state) if state else False
+    sol_core_configured = False
+    if state.get('sol_core'):
+        managed = unchanged_model_entries(read(config_path), state.get('config_entries', {}))
+        sol_core_configured = {'model', 'model_reasoning_effort'} <= managed.keys()
     return {
         'installed': bool(state), 'version': state.get('version'), 'mode': mode, 'scope': scope,
-        'policy_active_at_scope': policy_active(base, state) if state else False,
+        'policy_active_at_scope': policy_visible,
+        'native_policy_ready_at_scope': bool(state.get('schema') == 2 and policy_visible),
+        'native_skill_intact': bool(state.get('schema') == 2 and str(skill_dir / 'SKILL.md') in intact),
         'adaptive_router_ready': mode == 'plus-pro' and
             {str(skill_dir / path) for path in ROUTER_FILES} <= intact,
         'selector_path': str(selector) if mode == 'plus-pro' and str(selector) in expected else None,
-        'qa_profile_ready': mode == 'plus-pro' and str(qa) in intact,
+        'sol_core_configured_at_scope': sol_core_configured,
+        'qa_profile_ready': mode in ('plus', 'pro', 'plus-pro') and str(qa) in intact,
         'managed_file_drift': sorted(drift), 'base': str(base),
     }
 
@@ -486,16 +505,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--scope', choices=('global', 'workspace'), required=True)
     parser.add_argument('--codex-home', type=Path, default=Path(os.environ.get('CODEX_HOME', '~/.codex')).expanduser())
     parser.add_argument('--workspace', type=Path, default=Path.cwd())
-    parser.add_argument('--mode', choices=MODES)
+    parser.add_argument('--mode', choices=MODES, help='plan for this scope (fresh default: free; legacy plus-pro maps to plus)')
     parser.add_argument('--use-host-agent-limit', action=argparse.BooleanOptionalAction, default=None,
                         help='on Plus/Pro, remove local agent-cap overrides and use Codex host defaults')
     model = parser.add_mutually_exclusive_group()
     model.add_argument('--keep-model', action='store_true')
-    model.add_argument('--reset-model', action='store_true', help='on upgrade, restore the workflow model defaults and record later model edits for uninstall')
-    model.add_argument('--root-model', choices=('gpt-6.2-astra', 'gpt-6.2-sol'), help='Plus/Pro root model override')
+    model.add_argument('--reset-model', action='store_true', help='release workflow-owned model settings, keeping later user edits')
+    model.add_argument('--sol-core', action='store_true', help='paid opt-in: configure GPT-6.2 Sol at high effort after confirming availability')
+    model.add_argument('--root-model', help='explicit paid-plan model ID confirmed available in your Codex client')
     args = parser.parse_args(argv)
     if args.command != 'install' and (args.mode or args.use_host_agent_limit is not None or
-                                      args.keep_model or args.reset_model or args.root_model):
+                                      args.keep_model or args.reset_model or args.root_model or args.sol_core):
         parser.error('mode, model, and agent-limit options require install')
     home, workspace = args.codex_home.expanduser().resolve(), args.workspace.expanduser().resolve()
     try:
@@ -509,7 +529,7 @@ def main(argv: list[str] | None = None) -> int:
                 try:
                     if args.command == 'install':
                         state, changes, _ = plan_install(args.scope, home, workspace, args.keep_model,
-                            args.reset_model, args.mode, args.use_host_agent_limit, args.root_model)
+                            args.reset_model, args.mode, args.use_host_agent_limit, args.root_model, args.sol_core)
                     else:
                         state, changes, _ = plan_uninstall(args.scope, home, workspace)
                     apply(changes, state, args.command == 'uninstall')
