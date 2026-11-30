@@ -32,7 +32,9 @@ jobs:
         run: python -m unittest discover -s bench -v
 
       - name: Build native Work plugin archive
-        run: python work/package.py
+        run: |
+          python work/package.py
+          python work/package.py --directory
 
       - name: Check benchmark dry run
         run: python bench/run.py --dry-run
