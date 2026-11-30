@@ -72,8 +72,8 @@ For one workspace, add this sentence to your chosen prompt: **“Install only in
 
 ## What usage does it save?
 
-In two matched desktop-runtime tasks, the app-native prototype used 13.7% fewer tokens and passed both quality checks. Its estimated credits rose 31.5% because less input was cached. We have no across-the-board credit saving to report. The app policy removes the separate Python routing step. It keeps simple work in one chat and limits extra checks to those that can affect acceptance. The release report shows observed usage, quality and latency for file analysis and debugging, alongside the limits of that evidence. [Nexus Bench](demos/NEXUS-SWARM.md) · [App-policy experiments](demos/APP-NATIVE.md)
+In a matched Codex desktop-runtime test, direct Sol Low and a Sol Low swarm both passed. The two Luna agents overlapped by 32.6 seconds. The swarm took 71.5 seconds and 3.70 estimated credits, while direct execution took 37.5 seconds and 1.16 credits. Nexus uses this evidence to keep routine work direct. Sol High is the requested Core preset and was checked for startup and rollback. [Nexus Bench](demos/NEXUS-SWARM.md)
 
-The earlier 41-trial study also explains why the workflow defaults to direct work. On one multi-file fixture, direct execution cost 4.74 estimated credits. Two overlapping workers cost 7.66 and took slightly longer. The historical 98.2% saving was specific to four integer-answer CLI questions. [Historical measurements](docs/RELEASE-1.4.0.md)
+The app-native prototype passed the file-analysis and debugging checks with fewer tokens. Its estimated credits increased because it received fewer cache hits. The earlier 98.2% estimate applied to four integer-answer CLI questions. [App-policy experiments](demos/APP-NATIVE.md) · [Historical measurements](docs/RELEASE-1.4.0.md)
 
 [Advanced benchmarks](bench/README.md) · [Release procedure](RELEASING.md) · [License](LICENSE) · [Original workflow inspiration](https://github.com/viettran-edgeAI/codex_workflow)

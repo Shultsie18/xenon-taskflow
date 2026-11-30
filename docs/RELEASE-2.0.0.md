@@ -9,3 +9,5 @@ Global and workspace migrations preserve unrelated instructions and retire insta
 Nexus Bench compares matched direct and swarm execution. The earlier personal Work project smoke test verified automatic instruction carryover in a real Plus Work chat. The pre-Nexus app-native pilot passed both file-analysis and debugging checks and used fewer tokens, with higher estimated credits in aggregate. [Swarm results](../demos/NEXUS-SWARM.md) · [Earlier app evidence](../demos/APP-NATIVE.md)
 
 This release uses a proprietary license for authorized internal use of unmodified copies. Earlier releases carry their original license terms. [License](../LICENSE)
+
+The desktop-bundled runtime loaded the Sol High setup in fresh global and workspace startup probes. Both scopes restored their prior instructions and configuration on uninstall. In an isolated runtime, the final Work plugin installed, exposed its skill files, and uninstalled. The Sol Low swarm benchmark verified two overlapping workers. Sol High throughput and Work plugin invocation in a live chat remain unmeasured.
