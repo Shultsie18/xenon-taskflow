@@ -49,19 +49,19 @@ Open **Codex** from the app menu. Paste the prompt for your plan **once**. Local
 **Free**
 
 ```text
-Install Xenon Nexus v2.0.0 for my Free Codex desktop chats. Clone the v2.0.0 tag of https://github.com/Shultsie18/xenon-nexus into a temporary folder. From it, use Python 3.11+ to run install.py install --scope global --mode free and install.py status --scope global. Verify version 2.0.0 and native_policy_ready_at_scope. Restore any model settings owned by a previous paid workflow. Preserve my unrelated settings and tell me if I need to select a Free model in the app.
+Install Xenon Nexus v2.1.0 for my Free Codex desktop chats. Clone the v2.1.0 tag of https://github.com/Shultsie18/xenon-nexus into a temporary folder. From it, use Python 3.11+ to run install.py install --scope global --mode free and install.py status --scope global. Verify version 2.1.0 and native_policy_ready_at_scope. Restore any model settings owned by a previous paid workflow. Preserve my unrelated settings and tell me if I need to select a Free model in the app.
 ```
 
 **Plus**
 
 ```text
-Install Xenon Nexus v2.0.0 for my Plus Codex desktop chats. Clone the v2.0.0 tag of https://github.com/Shultsie18/xenon-nexus into a temporary folder. From it, use Python 3.11+ to run install.py install --scope global --mode plus and install.py status --scope global. Verify version 2.0.0 and native_policy_ready_at_scope. If GPT-6.2 Sol is available in my Codex model picker, add --sol-core. Otherwise use --keep-model. Preserve my unrelated settings.
+Install Xenon Nexus v2.1.0 for my Plus Codex desktop chats. Clone the v2.1.0 tag of https://github.com/Shultsie18/xenon-nexus into a temporary folder. From it, use Python 3.11+ to run install.py install --scope global --mode plus and install.py status --scope global. Verify version 2.1.0 and native_policy_ready_at_scope. If GPT-6.2 Sol is available in my Codex model picker, add --sol-core. Otherwise use --keep-model. Preserve my unrelated settings.
 ```
 
 **Pro**
 
 ```text
-Install Xenon Nexus v2.0.0 for my Pro Codex desktop chats. Clone the v2.0.0 tag of https://github.com/Shultsie18/xenon-nexus into a temporary folder. From it, use Python 3.11+ to run install.py install --scope global --mode pro and install.py status --scope global. Verify version 2.0.0 and native_policy_ready_at_scope. If GPT-6.2 Sol is available in my Codex model picker, add --sol-core. Otherwise use --keep-model. Preserve my unrelated settings.
+Install Xenon Nexus v2.1.0 for my Pro Codex desktop chats. Clone the v2.1.0 tag of https://github.com/Shultsie18/xenon-nexus into a temporary folder. From it, use Python 3.11+ to run install.py install --scope global --mode pro and install.py status --scope global. Verify version 2.1.0 and native_policy_ready_at_scope. If GPT-6.2 Sol is available in my Codex model picker, add --sol-core. Otherwise use --keep-model. Preserve my unrelated settings.
 ```
 
 For one workspace, add this sentence to your chosen prompt: **“Install only in my currently open workspace. Capture its absolute path before cloning and use `--scope workspace --workspace <that path>` for installation and status.”** Then open a new chat in that scope. [Update, switch, uninstall and Cloud setup](docs/CODEX-SETUP.md)
@@ -76,4 +76,4 @@ In a matched Codex desktop-runtime test, direct Sol Low and a Sol Low swarm both
 
 The app-native prototype passed the file-analysis and debugging checks with fewer tokens. Its estimated credits increased because it received fewer cache hits. The earlier 98.2% estimate applied to four integer-answer CLI questions. [App-policy experiments](demos/APP-NATIVE.md) · [Historical measurements](docs/RELEASE-1.4.0.md)
 
-[Advanced benchmarks](bench/README.md) · [Release procedure](RELEASING.md) · [License](LICENSE) · [Original workflow inspiration](https://github.com/viettran-edgeAI/codex_workflow)
+[Architecture evidence](docs/ARCHITECTURE-EVIDENCE.md) · [Advanced benchmarks](bench/README.md) · [Release procedure](RELEASING.md) · [License](LICENSE) · [Original workflow inspiration](https://github.com/viettran-edgeAI/codex_workflow)

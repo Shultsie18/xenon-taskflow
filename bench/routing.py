@@ -21,8 +21,8 @@ else:
 
 MODEL = "gpt-6.2-astra"
 FREE_MODEL = "gpt-6-luna"
-POLICY = run.ROOT / "payload" / "AGENTS.md"
-FREE_POLICY = run.ROOT / "payload" / "AGENTS.free.md"
+POLICY = run.ROOT / "bench" / "historical" / "AGENTS.md"
+FREE_POLICY = run.ROOT / "bench" / "historical" / "AGENTS.free.md"
 ROLE_NAMES = frozenset({"ultra-scout", "ultra-builder", "ultra-reviewer", "ultra-qa", "ultra-solver"})
 OUTPUT_SCHEMA = {
     "type": "object",
@@ -163,13 +163,13 @@ def live_case(name: str, codex: str, timeout: int, mode: str = "plus-pro",
         (workspace / "AGENTS.md").write_bytes(policy)
         report["policy_sha256"] = hashlib.sha256(policy).hexdigest()
         if not free:
-            skill = workspace / ".agents" / "skills" / "ultra-optimized"
-            shutil.copytree(run.ROOT / ".agents" / "skills" / "ultra-optimized", skill,
+            skill = workspace / ".agents" / "skills" / "ultra-optimized" / "scripts"
+            shutil.copytree(run.ROOT / "bench" / "historical" / "selector", skill,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             roles = home / "agents"
             roles.mkdir()
             for role in sorted(ROLE_NAMES):
-                shutil.copyfile(run.ROOT / ".codex" / "agents" / f"{role}.toml", roles / f"{role}.toml")
+                shutil.copyfile(run.ROOT / "bench" / "historical" / "agents" / f"{role}.toml", roles / f"{role}.toml")
         for filename, contents in case.files.items():
             fixture = workspace / filename
             fixture.parent.mkdir(parents=True, exist_ok=True)

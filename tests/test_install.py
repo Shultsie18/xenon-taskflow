@@ -18,7 +18,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.run_cli('install', 'workspace'), 0)
         self.assertEqual(self.status('workspace')['mode'], 'free')
         self.assertFalse((self.workspace / '.codex/config.toml').exists())
-        self.assertFalse((self.workspace / '.codex/agents/ultra-qa.toml').exists())
+        self.assertFalse((self.workspace / '.codex/agents/nexus-qa.toml').exists())
         self.assertEqual(self.run_cli('uninstall', 'workspace'), 0)
 
     def test_native_plans_and_scopes_without_selector_or_model_pin(self):
@@ -53,14 +53,20 @@ class InstallerTests(unittest.TestCase):
         evidence = selector.with_name('private.json')
         evidence.write_bytes(b'[]')
         selector.write_bytes(b'legacy selector')
-        suffix = install.BEGIN + '\nlegacy route\n' + install.END + '\n'
+        legacy_skill = skill / 'SKILL.md'
+        legacy_skill.write_bytes(b'legacy skill')
+        legacy_role = self.home / 'agents/ultra-qa.toml'
+        legacy_role.parent.mkdir()
+        legacy_role.write_bytes(b'legacy role')
+        managed = (selector, legacy_skill, legacy_role)
+        suffix = install.LEGACY_BEGIN + '\nlegacy route\n' + install.LEGACY_END + '\n'
         agent.write_text('my rule\n' + suffix)
         config.write_text('model = "gpt-6.2-astra"\nmodel_reasoning_effort = "medium"\n')
         state = {
             'scope': 'global', 'version': '1.4.0', 'base': str(self.home.resolve()), 'mode': 'plus-pro',
             'config': str(config.resolve()), 'agent': str(agent.resolve()), 'suffix': suffix,
-            'agent_existed': True, 'config_existed': True, 'files': {str(selector.resolve()): {
-                'original': None, 'installed': install.digest(selector.read_bytes())}},
+            'agent_existed': True, 'config_existed': True, 'files': {str(p.resolve()): {'original': None, 'installed': install.digest(p.read_bytes())}
+                     for p in managed},
             'config_entries': {
                 'model': {'new': 'model = "gpt-6.2-astra"\n', 'old': 'model = "user"\n'},
                 'model_reasoning_effort': {'new': 'model_reasoning_effort = "low"\n', 'old': None}},
@@ -71,7 +77,10 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.status()['mode'], 'plus')
         self.assertTrue(self.status()['qa_profile_ready'])
         self.assertIn('## Plus plan', agent.read_text())
-        self.assertFalse(selector.exists())
+        self.assertTrue(all(not p.exists() for p in managed))
+        self.assertTrue((self.home / 'skills/xenon-nexus/SKILL.md').is_file())
+        self.assertTrue((self.home / 'agents/nexus-qa.toml').is_file())
+        self.assertNotIn(install.LEGACY_BEGIN, agent.read_text())
         self.assertEqual(self.run_cli('uninstall'), 0)
         self.assertEqual(evidence.read_bytes(), b'[]')
         self.assertEqual(agent.read_text(), 'my rule\n')
@@ -104,8 +113,8 @@ class InstallerTests(unittest.TestCase):
 
     def test_status_detects_skill_and_profile_drift_and_refuses_upgrade(self):
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'pro'), 0)
-        skill = self.home / 'skills/ultra-optimized/SKILL.md'
-        qa = self.home / 'agents/ultra-qa.toml'
+        skill = self.home / 'skills/xenon-nexus/SKILL.md'
+        qa = self.home / 'agents/nexus-qa.toml'
         skill.unlink()
         qa.write_text('local edits')
         status = self.status()
@@ -159,13 +168,13 @@ class InstallerTests(unittest.TestCase):
         (roles / 'team.toml').write_text('name = "team"\n')
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro', '--use-host-agent-limit'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['agents'], {'enabled': False})
-        self.assertTrue((roles / 'ultra-qa.toml').is_file())
+        self.assertTrue((roles / 'nexus-qa.toml').is_file())
         self.assertEqual(self.run_cli('install'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['agents'], {'enabled': False})
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['model'], 'original')
         self.assertEqual(tomllib.loads(config.read_text())['agents']['max_threads'], 1)
-        self.assertFalse((roles / 'ultra-qa.toml').exists())
+        self.assertFalse((roles / 'nexus-qa.toml').exists())
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro', '--use-host-agent-limit'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['model'], 'original')
         self.assertEqual(self.run_cli('uninstall'), 0)
@@ -274,7 +283,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('later rule', (self.home / 'AGENTS.md').read_text())
         self.assertNotIn(install.BEGIN, (self.home / 'AGENTS.md').read_text())
         self.assertEqual((self.home / 'config.toml').read_text(), original_config)
-        self.assertFalse((self.home / 'skills/ultra-optimized/SKILL.md').exists())
+        self.assertFalse((self.home / 'skills/xenon-nexus/SKILL.md').exists())
 
     def test_agent_exact_unrelated_bytes_and_config_later_setting(self):
         original = b'  custom text  \n\n'
@@ -336,12 +345,12 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse((self.workspace / 'AGENTS.md').exists())
         self.assertIn(install.BEGIN, (self.workspace / 'AGENTS.override.md').read_text())
         self.assertEqual((self.workspace / '.codex/config.toml').read_text(), 'model = "mine"\n')
-        self.assertTrue((self.workspace / '.agents/skills/ultra-optimized/SKILL.md').exists())
+        self.assertTrue((self.workspace / '.agents/skills/xenon-nexus/SKILL.md').exists())
         self.assertEqual(self.run_cli('uninstall', 'workspace'), 0)
         self.assertEqual((self.workspace / 'AGENTS.override.md').read_text().strip(), 'override')
 
     def test_collision_refuses_without_partial_install(self):
-        path = self.home / 'agents/ultra-builder.toml'
+        path = self.home / 'agents/nexus-builder.toml'
         path.parent.mkdir()
         path.write_text('private')
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus'), 1)
@@ -351,7 +360,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_drift_refuses_uninstall(self):
         self.assertEqual(self.run_cli('install'), 0)
-        path = self.home / 'skills/ultra-optimized/SKILL.md'
+        path = self.home / 'skills/xenon-nexus/SKILL.md'
         path.write_text('changed')
         self.assertEqual(self.run_cli('uninstall'), 1)
         self.assertTrue((self.home / '.ultra-optimized-install.json').exists())

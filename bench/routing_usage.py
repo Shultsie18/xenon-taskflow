@@ -15,7 +15,8 @@ USAGE_KEYS = (
     "reasoning_output_tokens",
     "total_tokens",
 )
-KNOWN_ROLES = {"ultra-scout", "ultra-builder", "ultra-solver", "ultra-reviewer", "ultra-qa"}
+KNOWN_ROLES = {f"{prefix}-{role}" for prefix in ("ultra", "nexus")
+               for role in ("scout", "builder", "solver", "reviewer", "qa")}
 
 
 def _usage(value: Any) -> dict[str, int] | None:

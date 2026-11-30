@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 
-SCRIPTS = Path(__file__).resolve().parents[1] / ".agents" / "skills" / "ultra-optimized" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "bench" / "historical" / "selector"
 sys.path.insert(0, str(SCRIPTS))
 from selector import evaluate, main as selector_main, select, session_cost, trial_cost
 

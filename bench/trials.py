@@ -212,7 +212,7 @@ def trial(codex, fixture, route, run_id, stage, timeout):
         if roles:
             (home/"agents").mkdir()
             for role in set(roles):
-                source = run.ROOT/".codex"/"agents"/(role+".toml")
+                source = run.ROOT/"bench"/"historical"/"agents"/(role+".toml")
                 profile = source.read_text()
                 if role in {"ultra-qa","ultra-reviewer"} and "sandbox_mode" not in profile:
                     profile = 'sandbox_mode = "read-only"\n' + profile

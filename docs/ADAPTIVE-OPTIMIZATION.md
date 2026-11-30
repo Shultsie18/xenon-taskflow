@@ -7,7 +7,7 @@ The v1.4 selector, manifest and records remain available for reproducing the his
 These optional commands run from the repository root. App installs use native instructions.
 
 ```sh
-selector=.agents/skills/ultra-optimized/scripts/selector.py
+selector=bench/historical/selector/selector.py
 python3 "$selector" select --task-class multi-file --independent-packages 2 \
     --surface chat --current-model gpt-6.2-astra --current-effort low
 python3 "$selector" select --task-class routine-question --closed-answer \

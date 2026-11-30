@@ -16,9 +16,9 @@ def event(kind, payload, seconds=0):
 
 def stream(name, started, completed, tokens):
     root = name == "/root"
-    model, effort = nexus.EXPECTED_SETTINGS["root" if root else "ultra-builder"]
+    model, effort = nexus.EXPECTED_SETTINGS["root" if root else "nexus-builder"]
     source = "cli" if root else {"subagent": {"thread_spawn": {
-        "agent_role": "ultra-builder", "agent_path": name,
+        "agent_role": "nexus-builder", "agent_path": name,
     }}}
     usage = {
         "input_tokens": tokens, "cached_input_tokens": 0, "output_tokens": 0,

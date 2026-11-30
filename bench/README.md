@@ -56,7 +56,7 @@ tool turns. It stops after the first failed or timed-out trial and does not
 retry. Use `--limit 1` to probe only Astra direct. Each trial uses a temporary
 `CODEX_HOME` with a protected reference to the existing login file. It ignores
 user config and exec-policy rules, then removes the temporary home. The Ultra run reads
-`payload/AGENTS.md` by default, or accepts a different instruction file with
+`bench/historical/AGENTS.md` by default, or accepts a different instruction file with
 `--policy PATH`. `--effort low` is the default for all three calls. Per-trial
 timeout defaults to 90 seconds and is capped at 300 seconds.
 
@@ -75,7 +75,7 @@ with user project files in its temporary fixture.
 
 ## Reproduce the adaptive trials
 
-Run `python3 bench/report.py` for an offline replay. The [routing guide](../docs/ADAPTIVE-OPTIMIZATION.md) documents the evidence schema and promotion rule. The released [trial records](../.agents/skills/ultra-optimized/scripts/evidence/trials.json) contain the model, reasoning effort, role, token counts, grading outcome and duration for each recorded attempt. See the [scope activation demo](../demos/activation-1.4.0.json) for separate installed-client evidence.
+Run `python3 bench/report.py` for an offline replay. The [routing guide](../docs/ADAPTIVE-OPTIMIZATION.md) documents the evidence schema and promotion rule. The released [trial records](../bench/historical/selector/evidence/trials.json) contain the model, reasoning effort, role, token counts, grading outcome and duration for each recorded attempt. See the [scope activation demo](../demos/activation-1.4.0.json) for separate installed-client evidence.
 
 For live execution, pass the authenticated Codex CLI you want to test, with Python 3.11+ on a supported grading host. Each invocation uses a fresh fixture and a temporary Codex home. Choose a fresh results path and preserve failed attempts when combining results. These commands use model quota.
 
