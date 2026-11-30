@@ -53,11 +53,14 @@ python3 "$review" verify "$evidence_dir/scope.json" "$evidence_dir/receipt.json"
 Exit 0 means every requested check has recorded passing evidence for the
 current commit. Exit 1 means at least one check failed or remains unverified,
 as in the example. Exit 2 covers stale commits, dirty checkouts and invalid
-records. Keep the records outside the project and use a separate clean
-checkout if a workspace-specific install adds local files. After a change,
-prepare a fresh scope and have the reviewer confirm which evidence still
-applies. The release owner evaluates evidence quality and reviewer identity.
-The check reads local Git and JSON and runs no models.
+records. The check needs a full checkout with each tracked file visible to
+Git status. Keep the records outside the project and use a separate clean
+checkout if a workspace install adds local files.
+
+Reuse a receipt for the same commit and criteria while its evidence still
+applies. After a change, prepare a new scope and have the reviewer confirm
+which evidence still applies. The release owner evaluates evidence quality
+and reviewer identity. The check reads local Git and JSON and runs no models.
 
 Benchmark reports keep measured recommendations tied to the host and task. The launch-time selector remains available for reproducing the historical CLI experiments. [Benchmark methods](../bench/README.md) · [Historical selector](ADAPTIVE-OPTIMIZATION.md)
 

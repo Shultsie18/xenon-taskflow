@@ -112,6 +112,18 @@ class GitReviewTests(unittest.TestCase):
                 if dirty == "untracked":
                     (self.repo / "new.txt").unlink()
 
+    def test_rejects_tracked_paths_hidden_from_status(self):
+        for flag in ("assume-unchanged", "skip-worktree"):
+            with self.subTest(flag=flag):
+                self.git("update-index", f"--{flag}", "example.txt")
+                self.file.write_text("hidden local edit\n")
+                self.assertEqual(self.git("status", "--porcelain"), "")
+                for result in (self.prepare(), self.verify()):
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("assume-unchanged or skip-worktree", result.stderr)
+                self.file.write_text("after\n")
+                self.git("update-index", f"--no-{flag}", "example.txt")
+
     def test_rejects_duplicate_checks_and_json_keys(self):
         result = self.run_tool("prepare", "--base", "HEAD^", "--check", "Same", "--check", "Same")
         self.assertEqual(result.returncode, 2)
