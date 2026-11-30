@@ -5,10 +5,8 @@
 Run a matched Astra comparison on the multi-file rollup task:
 
 ```sh
-baseline=$(mktemp)
-git show v1.0.0:payload/AGENTS.md > "$baseline"
 python3 bench/run.py --live --fixture rollup --root-only \
-  --baseline-policy "$baseline" --policy bench/compact-policy.md \
+  --baseline-policy bench/historical/AGENTS.v1.0.0.md --policy bench/compact-policy.md \
   --limit 2 --timeout 90 \
   --codex /path/to/current/codex --report bench/result.json
 ```

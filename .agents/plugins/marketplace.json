@@ -1,9 +1,9 @@
 {
-  "name": "xenon-nexus",
-  "interface": { "displayName": "Xenon Nexus" },
+  "name": "xenon-taskflow",
+  "interface": { "displayName": "Xenon Taskflow" },
   "plugins": [
     {
-      "name": "xenon-nexus-work",
+      "name": "xenon-taskflow-work",
       "source": { "source": "local", "path": "./work/plugin" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
       "category": "Productivity"

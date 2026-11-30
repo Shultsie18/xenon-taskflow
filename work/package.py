@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "work" / "plugin"
 MANIFEST = ".codex-plugin/plugin.json"
-SKILL = "skills/finish-and-check/SKILL.md"
+SKILL = "skills/xenon-taskflow/SKILL.md"
 
 
 def build(destination: Path) -> Path:
@@ -23,7 +23,7 @@ def build(destination: Path) -> Path:
         "LICENSE": ROOT / "LICENSE",
     }
     destination.mkdir(parents=True, exist_ok=True)
-    output = destination / f"xenon-nexus-work-{version}.zip"
+    output = destination / f"xenon-taskflow-work-{version}.zip"
     with NamedTemporaryFile(dir=destination, delete=False) as temporary:
         staging = Path(temporary.name)
     try:

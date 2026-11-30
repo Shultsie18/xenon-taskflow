@@ -1,6 +1,6 @@
-# Evidence behind Nexus routing
+# Evidence behind Taskflow routing
 
-Public studies support design choices under the conditions they measured. Nexus uses those findings to choose what the policy checks. The studies did not measure this release, its model mix or its credit usage.
+Public studies support design choices under the conditions they measured. Taskflow uses those findings to choose what the policy checks. The studies did not measure this release, its model mix or its credit usage.
 
 | Public evidence | Nexus 2.1 response | Scope |
 | --- | --- | --- |
@@ -10,4 +10,4 @@ Public studies support design choices under the conditions they measured. Nexus 
 | OrchestraBench traced how failures spread on controlled dependency chains. Blind retries reproduced latent faults. [OrchestraBench preprint](https://arxiv.org/abs/2608.05263v1) | Pause dependents on a failing result. Preserve verified work. Fix the problem or confirm a transient fault before retrying the affected package. | Synthetic-chain results inform recovery design. |
 | Han found that some broken coordination mechanisms still yielded a correct final answer. Missing execution records limited what a diagnoser could conclude. [Evidence-grounded diagnosis, v2](https://arxiv.org/abs/2609.38761v2) | Distinguish verified outcomes from unobserved delegation, review and cost. Leave required sign-off pending when independent evidence is missing. | This preprint evaluated a small set of mechanisms and found reduced performance on a separate workflow. |
 
-Nexus's [recorded 2.0 comparison](../demos/NEXUS-SWARM.md) showed that two overlapping Luna builders cost more and took longer than direct Sol Low on one small task. It motivates the default for bounded work. The 2.1 policy remains native instructions evaluated by the current session. There are no extra model calls or telemetry collection for classification. Offline regression checks cover migration, preservation, packaging and recorded data replay. They do not measure how consistently a live model follows the new policy.
+The [recorded 2.0 comparison](../demos/SWARM-BENCHMARK.md) showed that two overlapping Luna builders cost more and took longer than direct Sol Low on one small task. It motivates the default for bounded work. The 2.1 policy remains native instructions evaluated by the current session. There are no extra model calls or telemetry collection for classification. Offline regression checks cover migration, preservation, packaging and recorded data replay. They do not measure how consistently a live model follows the new policy.

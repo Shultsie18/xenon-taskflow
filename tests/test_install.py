@@ -18,7 +18,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.run_cli('install', 'workspace'), 0)
         self.assertEqual(self.status('workspace')['mode'], 'free')
         self.assertFalse((self.workspace / '.codex/config.toml').exists())
-        self.assertFalse((self.workspace / '.codex/agents/nexus-qa.toml').exists())
+        self.assertFalse((self.workspace / '.codex/agents/taskflow-qa.toml').exists())
         self.assertEqual(self.run_cli('uninstall', 'workspace'), 0)
 
     def test_native_plans_and_scopes_without_selector_or_model_pin(self):
@@ -71,15 +71,17 @@ class InstallerTests(unittest.TestCase):
                 'model': {'new': 'model = "gpt-6.2-astra"\n', 'old': 'model = "user"\n'},
                 'model_reasoning_effort': {'new': 'model_reasoning_effort = "low"\n', 'old': None}},
         }
-        (self.home / '.ultra-optimized-install.json').write_text(json.dumps(state))
+        (self.home / install.LEGACY_STATE_FILE).write_text(json.dumps(state))
         self.assertFalse(self.status()['native_policy_ready_at_scope'])
         self.assertEqual(self.run_cli('install'), 0)
         self.assertEqual(self.status()['mode'], 'plus')
         self.assertTrue(self.status()['qa_profile_ready'])
         self.assertIn('## Plus plan', agent.read_text())
         self.assertTrue(all(not p.exists() for p in managed))
-        self.assertTrue((self.home / 'skills/xenon-nexus/SKILL.md').is_file())
-        self.assertTrue((self.home / 'agents/nexus-qa.toml').is_file())
+        self.assertFalse((self.home / install.LEGACY_STATE_FILE).exists())
+        self.assertTrue((self.home / install.STATE_FILE).is_file())
+        self.assertTrue((self.home / 'skills/xenon-taskflow/SKILL.md').is_file())
+        self.assertTrue((self.home / 'agents/taskflow-qa.toml').is_file())
         self.assertNotIn(install.LEGACY_BEGIN, agent.read_text())
         self.assertEqual(self.run_cli('uninstall'), 0)
         self.assertEqual(evidence.read_bytes(), b'[]')
@@ -113,8 +115,8 @@ class InstallerTests(unittest.TestCase):
 
     def test_status_detects_skill_and_profile_drift_and_refuses_upgrade(self):
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'pro'), 0)
-        skill = self.home / 'skills/xenon-nexus/SKILL.md'
-        qa = self.home / 'agents/nexus-qa.toml'
+        skill = self.home / 'skills/xenon-taskflow/SKILL.md'
+        qa = self.home / 'agents/taskflow-qa.toml'
         skill.unlink()
         qa.write_text('local edits')
         status = self.status()
@@ -155,7 +157,7 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue())['policy_active_at_scope'], not blocked)
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro'), 0)
         self.assertFalse((self.home / 'AGENTS.md').exists())
-        self.assertIn('Xenon Nexus', (self.home / 'AGENTS.override.md').read_text())
+        self.assertIn('Xenon Taskflow', (self.home / 'AGENTS.override.md').read_text())
         self.assertEqual(self.run_cli('uninstall'), 0)
         self.assertEqual((self.home / 'AGENTS.override.md').read_text(), 'Different instructions\n')
 
@@ -168,13 +170,13 @@ class InstallerTests(unittest.TestCase):
         (roles / 'team.toml').write_text('name = "team"\n')
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro', '--use-host-agent-limit'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['agents'], {'enabled': False})
-        self.assertTrue((roles / 'nexus-qa.toml').is_file())
+        self.assertTrue((roles / 'taskflow-qa.toml').is_file())
         self.assertEqual(self.run_cli('install'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['agents'], {'enabled': False})
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'free'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['model'], 'original')
         self.assertEqual(tomllib.loads(config.read_text())['agents']['max_threads'], 1)
-        self.assertFalse((roles / 'nexus-qa.toml').exists())
+        self.assertFalse((roles / 'taskflow-qa.toml').exists())
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus-pro', '--use-host-agent-limit'), 0)
         self.assertEqual(tomllib.loads(config.read_text())['model'], 'original')
         self.assertEqual(self.run_cli('uninstall'), 0)
@@ -283,7 +285,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('later rule', (self.home / 'AGENTS.md').read_text())
         self.assertNotIn(install.BEGIN, (self.home / 'AGENTS.md').read_text())
         self.assertEqual((self.home / 'config.toml').read_text(), original_config)
-        self.assertFalse((self.home / 'skills/xenon-nexus/SKILL.md').exists())
+        self.assertFalse((self.home / 'skills/xenon-taskflow/SKILL.md').exists())
 
     def test_agent_exact_unrelated_bytes_and_config_later_setting(self):
         original = b'  custom text  \n\n'
@@ -318,8 +320,8 @@ class InstallerTests(unittest.TestCase):
         agent.write_text('shared\n')
         config.write_text('sandbox_mode = "read-only"\n')
         self.assertEqual(self.run_cli('install'), 0)
-        state = self.home / '.ultra-optimized-install.json'
-        lock = self.home / '.ultra-optimized-install.json.lock'
+        state = self.home / '.xenon-taskflow-install.json'
+        lock = self.home / '.xenon-taskflow-install.json.lock'
         self.assertEqual(stat.S_IMODE(state.stat().st_mode), 0o600)
         self.assertEqual(stat.S_IMODE(lock.stat().st_mode), 0o600)
         os.chmod(agent, 0o640)
@@ -330,7 +332,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_manifest_traversal_refused(self):
         self.assertEqual(self.run_cli('install'), 0)
-        state_path = self.home / '.ultra-optimized-install.json'
+        state_path = self.home / '.xenon-taskflow-install.json'
         state = json.loads(state_path.read_text())
         item = state['files'].pop(next(iter(state['files'])))
         state['files'][str(self.home / 'skills/ultra-optimized/../escaped')] = item
@@ -345,25 +347,25 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse((self.workspace / 'AGENTS.md').exists())
         self.assertIn(install.BEGIN, (self.workspace / 'AGENTS.override.md').read_text())
         self.assertEqual((self.workspace / '.codex/config.toml').read_text(), 'model = "mine"\n')
-        self.assertTrue((self.workspace / '.agents/skills/xenon-nexus/SKILL.md').exists())
+        self.assertTrue((self.workspace / '.agents/skills/xenon-taskflow/SKILL.md').exists())
         self.assertEqual(self.run_cli('uninstall', 'workspace'), 0)
         self.assertEqual((self.workspace / 'AGENTS.override.md').read_text().strip(), 'override')
 
     def test_collision_refuses_without_partial_install(self):
-        path = self.home / 'agents/nexus-builder.toml'
+        path = self.home / 'agents/taskflow-builder.toml'
         path.parent.mkdir()
         path.write_text('private')
         self.assertEqual(self.run_cli('install', 'global', '--mode', 'plus'), 1)
-        self.assertFalse((self.home / '.ultra-optimized-install.json').exists())
+        self.assertFalse((self.home / '.xenon-taskflow-install.json').exists())
         self.assertFalse((self.home / 'AGENTS.md').exists())
         self.assertEqual(path.read_text(), 'private')
 
     def test_drift_refuses_uninstall(self):
         self.assertEqual(self.run_cli('install'), 0)
-        path = self.home / 'skills/xenon-nexus/SKILL.md'
+        path = self.home / 'skills/xenon-taskflow/SKILL.md'
         path.write_text('changed')
         self.assertEqual(self.run_cli('uninstall'), 1)
-        self.assertTrue((self.home / '.ultra-optimized-install.json').exists())
+        self.assertTrue((self.home / '.xenon-taskflow-install.json').exists())
 
 
 if __name__ == '__main__':

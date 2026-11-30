@@ -1,4 +1,4 @@
-"""Run a matched Nexus trial in the CLI bundled with the Codex desktop app."""
+"""Run a matched swarm trial in the CLI bundled with the Codex desktop app."""
 
 from __future__ import annotations
 
@@ -32,11 +32,11 @@ DIRECT_POLICY = "Handle the request directly in this session. Complete and verif
 EFFORT = "low"
 ROUTES = {
     "direct": [],
-    "nexus": ["nexus-builder", "nexus-builder"],
+    "parallel": ["taskflow-builder", "taskflow-builder"],
 }
 EXPECTED_SETTINGS = {
     "root": (trials.SOL, EFFORT),
-    "nexus-builder": (trials.LUNA, "high"),
+    "taskflow-builder": (trials.LUNA, "high"),
 }
 RATES_PATH = run.ROOT / "bench/historical/selector/evidence/rates.json"
 
@@ -130,7 +130,7 @@ def telemetry(raw):
 
 
 def builders_overlap(rows):
-    builders = [row for row in rows if row["role"] in {"nexus-builder", "ultra-builder"}]
+    builders = [row for row in rows if row["role"] in {"taskflow-builder", "nexus-builder", "ultra-builder"}]
     if len(builders) != 2 or any("end_offset_seconds" not in row for row in builders):
         return None
     starts = [row["start_offset_seconds"] for row in builders]
@@ -153,7 +153,7 @@ def install_policy(home, work, route):
 def trial(codex, route, timeout):
     client = subprocess.check_output([codex, "--version"], text=True).strip()
     rates = json.loads(RATES_PATH.read_text())
-    with tempfile.TemporaryDirectory(prefix="nexus-swarm-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="taskflow-swarm-") as tmp:
         root = Path(tmp).resolve()
         home, work = root / "client", root / "fixture"
         home.mkdir(mode=0o700)
@@ -203,9 +203,9 @@ def trial(codex, route, timeout):
                 (row["model"], row["effort"]) == EXPECTED_SETTINGS.get(row["role"]) for row in rows
             )
         }
-        if route == "nexus":
+        if route == "parallel":
             route_checks["parallel_builders"] = overlap is not None and overlap > 0
-            names = [row["task_name"] for row in rows if row["role"] == "nexus-builder"]
+            names = [row["task_name"] for row in rows if row["role"] == "taskflow-builder"]
             route_checks["named_builders"] = len(names) == len(set(names)) == 2 and all(
                 name.startswith("/root/") for name in names
             )
