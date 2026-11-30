@@ -26,9 +26,10 @@ def commit(ref: str) -> str:
 
 def clean_head() -> str:
     head = commit("HEAD")
-    entries = git("ls-files", "-v", "-z").split("\0")
+    index = git("ls-files", "-v", "-z")
+    submodule_indexes = git("submodule", "foreach", "--quiet", "--recursive", "git ls-files -v -z")
     # Lowercase tags denote assume-unchanged. S denotes skip-worktree.
-    if any(entry[:1].islower() or entry.startswith("S ") for entry in entries):
+    if any(entry[:1].islower() or entry.startswith("S ") for entry in (index + submodule_indexes).split("\0")):
         raise ValueError("review requires a full checkout without assume-unchanged or skip-worktree entries")
     changes = git("status", "--porcelain=v1", "--untracked-files=normal", "--ignore-submodules=none")
     if changes or commit("HEAD") != head:

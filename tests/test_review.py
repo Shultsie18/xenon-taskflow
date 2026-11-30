@@ -124,6 +124,28 @@ class GitReviewTests(unittest.TestCase):
                 self.file.write_text("after\n")
                 self.git("update-index", f"--no-{flag}", "example.txt")
 
+    def test_rejects_hidden_local_edit_in_checked_out_submodules(self):
+        dependency = self.root / "dependency"
+        self.git("clone", "-q", str(self.repo), str(dependency))
+        self.git("-c", "protocol.file.allow=always", "submodule", "add", "-q", str(dependency), "dep")
+        self.git("commit", "-qm", "Add dependency")
+        prepared = self.prepare()
+        self.assertEqual(prepared.returncode, 0, prepared.stderr)
+        self.scope = json.loads(prepared.stdout)
+        self.save_scope()
+        self.receipt.update(head=self.scope["head"], base=self.scope["base"])
+        self.assertEqual(self.verify().returncode, 0)
+
+        self.git("-C", "dep", "update-index", "--assume-unchanged", "example.txt")
+        (self.repo / "dep/example.txt").write_text("hidden local edit\n")
+        self.assertEqual(self.git("status", "--porcelain", "--ignore-submodules=none"), "")
+        for active in ("true", "false"):
+            with self.subTest(active=active):
+                self.git("config", "submodule.dep.active", active)
+                for result in (self.prepare(), self.verify()):
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("assume-unchanged or skip-worktree", result.stderr)
+
     def test_rejects_duplicate_checks_and_json_keys(self):
         result = self.run_tool("prepare", "--base", "HEAD^", "--check", "Same", "--check", "Same")
         self.assertEqual(result.returncode, 2)
