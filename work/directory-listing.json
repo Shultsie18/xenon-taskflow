@@ -1,0 +1,33 @@
+{
+  "version": "2.2.1",
+  "interface": {
+    "shortDescription": "Task routing and review",
+    "longDescription": "Use Xenon Taskflow in ChatGPT Work to decide how to tackle a request and what to check before sharing the result. It keeps simple work direct, separates independent work when the current chat supports delegation, and checks facts, totals or release criteria against the supplied evidence. It uses the model, tools and permissions already available in the chat.",
+    "websiteURL": "https://github.com/Shultsie18/xenon-taskflow",
+    "supportURL": "https://github.com/Shultsie18/xenon-taskflow/issues",
+    "privacyPolicyURL": "https://github.com/Shultsie18/xenon-taskflow/blob/main/docs/WORK-PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/Shultsie18/xenon-taskflow/blob/main/LICENSE",
+    "logo": "./assets/taskflow.png",
+    "composerIcon": "./assets/taskflow.png",
+    "defaultPrompt": [
+      "Check this report's figures against the source data before I share it.",
+      "Turn these meeting notes into a brief and flag claims that need a source.",
+      "Review this release checklist and flag anything that should hold the release."
+    ]
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "commerce": false,
+        "prompts": [
+          "Write a two-sentence update for our operations lead. We opened 40 tickets and closed 30, then reopened 5 of those closures. State the net change in open tickets.",
+          "Review this release checklist. Required checks: tests pass and rollback is verified. All tests pass, but there is no rollback record. Give a ship or hold decision and cite the checklist evidence.",
+          "Draft a customer update from this note: the fix is deployed to staging and production timing is unknown. Keep it factual and under 60 words."
+        ]
+      },
+      "publication": {
+        "release_notes": "Adds directory listing details, a Taskflow icon and starter prompts for reporting and review. The workflow runs with the tools available in the current chat."
+      }
+    }
+  }
+}

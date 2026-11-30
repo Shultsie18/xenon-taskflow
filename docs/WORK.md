@@ -50,3 +50,5 @@ Start a new chat in your selected scope and ask a normal question such as “Dra
 For a preset, reopen settings to verify its version and scope. For a plugin, look for a skill-use indicator or invocation trace if your client exposes one. If implicit selection is unclear, try selecting the installed plugin with `@` in a second chat. A correct answer measures task performance. Explicit selection confirms availability for that request. Neither alone proves the skill was selected on the original normal prompt. [Using installed plugins](https://learn.chatgpt.com/docs/plugins)
 
 The app-native prototype exercised the project-instructions path in a live Plus Work chat. The packaged presets and plugin were checked offline. The native plugin was discovered by the embedded desktop runtime; a visible Work chat’s automatic choice of that plugin was not observed. [Live verification](../demos/APP-NATIVE.md#live-chatgpt-work-check)
+
+For maintainers preparing the directory listing, use the separate [submission ZIP](WORK-SUBMISSION.md).
